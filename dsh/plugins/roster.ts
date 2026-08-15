@@ -3,7 +3,7 @@ import { join, resolve } from 'node:path'
 import { spawn } from 'node:child_process'
 import type { Context } from '@deepseek-ai/cordis'
 
-export const name = 'cadence-roster'
+export const name = 'keel-roster'
 export const inject = ['tools', 'subagents']
 
 const CWD = process.cwd()
@@ -14,7 +14,7 @@ interface SidecarEntry {
 }
 
 function readSidecar(): SidecarEntry[] {
-  const dir = resolve(CWD, '.cadence', 'agents')
+  const dir = resolve(CWD, '.keel', 'agents')
   if (!existsSync(dir)) return []
   const out: SidecarEntry[] = []
   for (const f of readdirSync(dir)) {
@@ -59,7 +59,7 @@ interface LooseSubagents { listChildren?: (id: string) => Promise<unknown[]> }
 interface LooseExecAgent { id?: string }
 
 async function buildRoster(ctx: Context, agent?: LooseExecAgent): Promise<string> {
-  const lines: string[] = ['[cadence 名册]（摘要导航，产物确认事实；fresh=未被动过，stale(n)=基准 commit 后 n 个文件被改）', '']
+  const lines: string[] = ['[keel 名册]（摘要导航，产物确认事实；fresh=未被动过，stale(n)=基准 commit 后 n 个文件被改）', '']
 
   const children = await (async () => {
     const sub = (ctx as unknown as { subagents?: LooseSubagents }).subagents
@@ -79,7 +79,7 @@ async function buildRoster(ctx: Context, agent?: LooseExecAgent): Promise<string
 
   const sidecar = readSidecar()
   if (sidecar.length > 0) {
-    lines.push('## 项目名册（.cadence/agents/）')
+    lines.push('## 项目名册（.keel/agents/）')
     for (const s of sidecar) {
       const st = await staleness(s.fm)
       lines.push(
@@ -88,17 +88,17 @@ async function buildRoster(ctx: Context, agent?: LooseExecAgent): Promise<string
       )
     }
   } else if (children.length === 0) {
-    lines.push('（名册为空：还没有任何 agent 摘要。完成交付批次后把摘要写到 .cadence/agents/<name>.md）')
+    lines.push('（名册为空：还没有任何 agent 摘要。完成交付批次后把摘要写到 .keel/agents/<name>.md）')
   }
   return lines.join('\n')
 }
 
 export function apply(ctx: Context) {
-  console.log('[cadence] roster tool registered (cadence_roster)')
+  console.log('[keel] roster tool registered (keel_roster)')
 
   ctx.tools.register({
-    name: 'cadence_roster',
-    description: '查看 cadence agent 名册：引擎 continuable 子 agent + .cadence/agents/ 摘要（含 code-range 相对 base-commit 的过期标记）。路由和接续工作前先查这个。',
+    name: 'keel_roster',
+    description: '查看 keel agent 名册：引擎 continuable 子 agent + .keel/agents/ 摘要（含 code-range 相对 base-commit 的过期标记）。路由和接续工作前先查这个。',
     parameters: { type: 'object', properties: {}, additionalProperties: false },
     output: {
       schema: { type: 'string' },

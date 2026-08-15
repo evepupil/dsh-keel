@@ -1,6 +1,6 @@
 # dsh 插件包
 
-- **模块定位**：cadence-code 在 DeepSeek Harness 上的落体——把方法论、强制层、名册做成一个 dsh bundle。M1 骨架。
+- **模块定位**：keel-code 在 DeepSeek Harness 上的落体——把方法论、强制层、名册做成一个 dsh bundle。M1 骨架。
 - **对应代码**：`dsh/`（`cordis.yml` + `package.json` + `plugins/` 七个插件）
 - **所属里程碑**：[M1 — P1 骨架](../roadmap.md#m1)
 - **当前状态**：进行中（核心链路已验证；cargo 分支与 Anthropic/OpenAI 实测两个尾巴）
@@ -8,9 +8,9 @@
 
 ## 职责与边界
 
-在 dsh 引擎上提供 cadence 的三样东西：方法论提示词（systemPrompt 段）、强制层（guard / commit 门禁 / lint / 提交后提醒）、名册（roster 工具 + sidecar 投影）。
+在 dsh 引擎上提供 keel 的三样东西：方法论提示词（systemPrompt 段）、强制层（guard / commit 门禁 / lint / 提交后提醒）、名册（roster 工具 + sidecar 投影）。
 
-不做：开发闭环编排器（M2）、UI 节点（M3）、并行隔离（M4）。`/design` `/implement` 等需要向 agent 投递消息的命令留 M2（需吃透 Agent API）；当前命令层只有宿主侧的 `/registry` `/cadence`。
+不做：开发闭环编排器（M2）、UI 节点（M3）、并行隔离（M4）。`/design` `/implement` 等需要向 agent 投递消息的命令留 M2（需吃透 Agent API）；当前命令层只有宿主侧的 `/registry` `/keel`。
 
 ## 结构与数据流
 
@@ -21,18 +21,18 @@ dsh web --patch dsh/cordis.yml        ← 开发期加载方式（发布期改 p
   ├─ commit-gate.ts     → tools/pre-execute waterfall（异步跑检查）
   ├─ lint-on-write.ts   → tools/post-execute（副作用格式化）
   ├─ doc-prune-nudge.ts → tools/post-execute（commit 成功 → agent.inject notice）
-  ├─ roster.ts          → ctx.tools.register('cadence_roster')（引擎子 agent + sidecar 合并 + 过期标记）
-  └─ commands.ts        → ctx.inject(['commands'])：/registry /cadence
+  ├─ roster.ts          → ctx.tools.register('keel_roster')（引擎子 agent + sidecar 合并 + 过期标记）
+  └─ commands.ts        → ctx.inject(['commands'])：/registry /keel
 ```
 
-数据流：引擎工具管线统一过 guard/pre-execute；名册事实分两处——引擎子会话（ctx.subagents.listChildren，不唤醒枚举）与目标项目 `.cadence/agents/*.md`（M0 schema，agent 自己维护，工具只读合并）；过期标记 = `git diff --name-only <base-commit> -- <code-range>` 非空即 stale。
+数据流：引擎工具管线统一过 guard/pre-execute；名册事实分两处——引擎子会话（ctx.subagents.listChildren，不唤醒枚举）与目标项目 `.keel/agents/*.md`（M0 schema，agent 自己维护，工具只读合并）；过期标记 = `git diff --name-only <base-commit> -- <code-range>` 非空即 stale。
 
 ## 关键决策
 
 1. **零外部运行时依赖**：插件只 import `node:*`，类型一律 `import type`（加载期擦除）。换来：bundle 可从任意位置以 file:// 挂载，不依赖 node_modules 解析链。代价：无法 import `defineTool` / `createUserMessage`，工具 schema 手写 JSON Schema、notice 消息按结构等价内联（uuid + freeze + form:'notice'），M2 换正式 API。
 2. **工具 schema 手写 JSON Schema**：spike 教训——裸 DSL map 会被当 wire schema，根节点无 `type:'object'` 会毒死全部会话。手写 wire 形态反而最稳。
 3. **guard 用 `ctx.tools.guard` 而非 pre-execute waterfall**：guard 单调（后续插件无法翻转拒绝）、同步（existsSync 足够）。commit-gate 必须异步跑命令，所以走 waterfall。
-4. **逃生舱统一走 `.cadence/config.json`**：`{"guardFrontend": false, "commitGate": false, markers: [...], commitGateCargoTest: true}`。每条硬规则可关，关的动作留痕在仓库里。
+4. **逃生舱统一走 `.keel/config.json`**：`{"guardFrontend": false, "commitGate": false, markers: [...], commitGateCargoTest: true}`。每条硬规则可关，关的动作留痕在仓库里。
 5. **开发期 file:// 绝对路径布局**：Windows 上裸 `C:/` 路径报 `ERR_UNSUPPORTED_ESM_URL_SCHEME`；`.ts` 模块性由最近 package.json 决定（仓库根已放 `{"type":"module"}`）。发布期换成 profile + 包名。
 
 ## 当前实现
@@ -44,9 +44,9 @@ dsh web --patch dsh/cordis.yml        ← 开发期加载方式（发布期改 p
 | commit-gate | tools/pre-execute | `git commit` 时跑 package.json scripts（typecheck/tsc/lint/test）+ Cargo.toml 探测（clippy，test 需配置开启）；失败拒绝并回传尾部输出 |
 | lint-on-write | tools/post-execute | 写入类工具成功后 prettier --write（无 prettier 则自动跳过） |
 | doc-prune-nudge | tools/post-execute | commit 成功 → agent.inject notice 提醒核对文档与名册 |
-| roster | tools.register | cadence_roster：引擎 continuable 子 + sidecar 名册 + fresh/stale(n) |
-| loop | tools.register + post-execute | cadence_batch_report 绑定入口 + 独立 reviewer + 分类路由 + review-pass 记录（详见 [闭环编排器](闭环编排器.md)） |
-| commands | ctx.commands | /registry（名册摘要）、/cadence（工作流说明），宿主侧零 token |
+| roster | tools.register | keel_roster：引擎 continuable 子 + sidecar 名册 + fresh/stale(n) |
+| loop | tools.register + post-execute | keel_batch_report 绑定入口 + 独立 reviewer + 分类路由 + review-pass 记录（详见 [闭环编排器](闭环编排器.md)） |
+| commands | ctx.commands | /registry（名册摘要）、/keel（工作流说明），宿主侧零 token |
 
 ## 验证方式
 
@@ -63,7 +63,7 @@ guard 拒绝路径的独立行为测试见 spike（三场景）；服务器加�
 ## 待扩展项
 
 - `/design` `/confirm` `/implement` 命令（需 Agent.followup/steer 投递消息，M2 随编排器一起做）
-- profile 化分发（`dsh plugin add @cadence/dsh-bundle`），摆脱 file:// 绝对路径
+- profile 化分发（`dsh plugin add @keel/dsh-bundle`），摆脱 file:// 绝对路径
 - 名册 SessionEventMap 扩展（引擎原生事件替代/叠加 sidecar）
 - 强制层按 agent 作用域挂（只拦实现子 agent，不拦用户手聊）
 - cargo 分支实测（LangGenix）；双 provider 实测（待 key）

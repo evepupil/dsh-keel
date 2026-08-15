@@ -40,9 +40,9 @@ try {
   const r = spawnSync('npx', ['--no-install', 'prettier', '--write', filePath], { cwd, shell: true });
   if (r.status !== 0) {
     const out = (Buffer.concat([r.stdout || Buffer.from(''), r.stderr || Buffer.from('')]).toString()).trim();
-    if (out) console.error(`[cadence-code] prettier 提示：${out}`);
+    if (out) console.error(`[keel-code] prettier 提示：${out}`);
   }
 } catch (e) {
-  console.error(`[cadence-code] lint-on-write 跳过：${e.message}`);
+  console.error(`[keel-code] lint-on-write 跳过：${e.message}`);
 }
 process.exit(0);

@@ -1,17 +1,17 @@
 # 07 dsh 落地方案
 
-- **定位**：在 DeepSeek Harness（dsh）上实现 cadence-code 的工程方案。状态：方案已采纳，P0 spike 进行中（2026-08-15 启动）。最近更新：2026-08-15。
+- **定位**：在 DeepSeek Harness（dsh）上实现 keel-code 的工程方案。状态：方案已采纳，P0 spike 进行中（2026-08-15 启动）。最近更新：2026-08-15。
 - 前置阅读：[05-底座演进与dsh评估](05-底座演进与dsh评估.md)（为什么选 dsh、映射表、风险）。
 
 ## 总形态
 
-cadence-code = **一个 dsh 插件包（bundle）+ 一个 profile**。用户侧：`dsh --profile cadence web`，浏览器打开即是带方法论的完整工作台。
+keel-code = **一个 dsh 插件包（bundle）+ 一个 profile**。用户侧：`dsh --profile keel web`，浏览器打开即是带方法论的完整工作台。
 
 ```
-cadence profile
+keel profile
 ├── dsh-base            引擎地基（模型适配、工具、会话、沙箱、设置、凭据、遥测）
 ├── dsh-web-app         浏览器界面
-└── cadence-bundle      ← 我们写的全部东西（一个包，七八个插件）
+└── keel-bundle      ← 我们写的全部东西（一个包，七八个插件）
 ```
 
 零改引擎源码。dsh 的扩展哲学是挂插件（注册即副作用、卸载即撤销），破坏性升级时我们的损失面最小。
@@ -35,9 +35,9 @@ cadence profile
 
 continuable subagent 原生就是名册骨架：主 agent 工具建持久子会话（稳定 id），`listChildren()` 不加载不唤醒枚举全部子 agent 及状态——「主 agent 只拿导航信息」引擎免费给。
 
-dsh 描述符只有 label/persona/model，缺我们 schema 的 role、code-range、base-commit、code-hash、适合接什么。补法走官方扩展路径：**扩展 SessionEventMap**——建子和每次更新时往子会话日志追加 cadence 名册事件（架构文档明文：添加持久会话状态 = 扩展 SessionEventMap，从日志渲染和回放）。名册数据跟着会话走、可回放、冷唤醒后还在。
+dsh 描述符只有 label/persona/model，缺我们 schema 的 role、code-range、base-commit、code-hash、适合接什么。补法走官方扩展路径：**扩展 SessionEventMap**——建子和每次更新时往子会话日志追加 keel 名册事件（架构文档明文：添加持久会话状态 = 扩展 SessionEventMap，从日志渲染和回放）。名册数据跟着会话走、可回放、冷唤醒后还在。
 
-再加**导出投影**：名册定期写为目标项目里的 `.cadence/agents/*.md`。原则同源——代码和文档才是事实，名册是导航；导航数据放会话存储，但落一份到仓库，人能看、git 有版本、换机器不丢。
+再加**导出投影**：名册定期写为目标项目里的 `.keel/agents/*.md`。原则同源——代码和文档才是事实，名册是导航；导航数据放会话存储，但落一份到仓库，人能看、git 有版本、换机器不丢。
 
 路由判据（缓存→标题→摘要→代码范围）**保持模型判断，不写死**：主 agent 的调度大脑 = 方法论 persona + 结构化名册查询工具（带过期标记）。柔性路由、刚性闭环。
 
@@ -66,7 +66,7 @@ guard-frontend、commit-gate、lint-on-write、doc-prune 提醒全部改为监�
         ├─ 模块子 ×N（按上下文领域）
         │     └─ 每批: 上报 → reviewer(一次性+schema) → 修复子 → 复验 → 验收节点
         ├─ 文档修剪子（提交后被唤醒兜底）
-        └─ 名册投影: .cadence/agents/ + UI 名册节点
+        └─ 名册投影: .keel/agents/ + UI 名册节点
 ```
 
 关键体验（M0 做不到）：**每个子 agent 都是会话存储里的正式会话，用户在 Web UI 直接点进去聊**。主 agent 托管调度；想亲自接管前端，点开前端子会话说就行；新决定经名册回流，主 agent 掌握全局。
@@ -109,7 +109,7 @@ M0 配置包保留，继续当方法论快速验证场。
 
 ## 已定设计点（随方案采纳，实现期可调）
 
-1. **名册数据的家**：会话事件为主 + 仓库投影为辅（`.cadence/agents/*.md`）。理由：导航数据放会话存储获得引擎原生能力；落仓库获得人读/git 版本/可迁移。
+1. **名册数据的家**：会话事件为主 + 仓库投影为辅（`.keel/agents/*.md`）。理由：导航数据放会话存储获得引擎原生能力；落仓库获得人读/git 版本/可迁移。
 2. **闭环强度**：机械执法版（上报工具 + 提交收口）。代价：逃生舱需显式设计（用户手动豁免标记）。
 3. **P0 spike 立即执行**（本方案生效标志）。
 

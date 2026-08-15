@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // registry-load.mjs — SessionStart
-// 读 .cadence/agents/*.md，汇总成名册表注入上下文。
+// 读 .keel/agents/*.md，汇总成名册表注入上下文。
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -18,7 +18,7 @@ let input = {};
 try { input = JSON.parse(raw); } catch {}
 
 const cwd = input.cwd || process.cwd();
-const agentsDir = join(cwd, '.cadence', 'agents');
+const agentsDir = join(cwd, '.keel', 'agents');
 if (!existsSync(agentsDir)) process.exit(0);
 
 let files = [];
@@ -41,5 +41,5 @@ for (const f of files) {
   rows.push(`- ${name} | 职责:${fm.role || '—'} | 代码:${fm['code-range'] || '—'} | 状态:${fm.status || '—'} | commit:${fm['base-commit'] || '—'}`);
 }
 
-console.log(`[cadence-code agent 名册]\n${rows.join('\n')}\n（摘要用于导航，代码和文档才是事实）`);
+console.log(`[keel-code agent 名册]\n${rows.join('\n')}\n（摘要用于导航，代码和文档才是事实）`);
 process.exit(0);

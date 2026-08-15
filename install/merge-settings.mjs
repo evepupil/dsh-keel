@@ -27,4 +27,4 @@ for (const ev of ['PreToolUse', 'PostToolUse', 'SessionStart']) {
 }
 
 writeFileSync(settingsPath, JSON.stringify(ex, null, 2) + '\n');
-console.log(`[cadence-code] settings.json 已合并写入 ${settingsPath}`);
+console.log(`[keel-code] settings.json 已合并写入 ${settingsPath}`);

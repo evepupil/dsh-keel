@@ -1,6 +1,6 @@
 {
-  "name": "@cadence/dsh-bundle",
-  "description": "cadence-code as a DeepSeek Harness bundle: methodology prompt, enforcement guards, roster",
+  "name": "@keel/dsh-bundle",
+  "description": "keel-code as a DeepSeek Harness bundle: methodology prompt, enforcement guards, roster",
   "private": true,
   "type": "module",
   "dsh": {

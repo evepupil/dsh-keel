@@ -3,7 +3,7 @@ description: 为 <module> 产出模块设计文档（实现前必走）
 argument-hint: <模块名>
 ---
 
-为模块 `$ARGUMENTS` 产出模块设计文档。按 cadence-code 规范：
+为模块 `$ARGUMENTS` 产出模块设计文档。按 keel-code 规范：
 
 1. 先确认这个模块的职责边界、对应代码范围、所属里程碑。
 2. 在 `docs/模块设计/$ARGUMENTS.md` 写全：定位、对应代码、所属 M、状态、更新时间；正文七节（职责与边界、结构与数据流、关键决策、当前实现、验证方式、待扩展项、改动历史）。

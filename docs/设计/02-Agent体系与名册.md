@@ -101,5 +101,5 @@
 
 ## 底座现状注记
 
-- M0（Claude Code 配置包）：名册 = `.cadence/agents/*.md` 手写文件，`registry-load` hook 会话开始注入，新鲜度靠 prompt 约定。局限见 05。
+- M0（Claude Code 配置包）：名册 = `.keel/agents/*.md` 手写文件，`registry-load` hook 会话开始注入，新鲜度靠 prompt 约定。局限见 05。
 - 若转 dsh 底座：continuable subagent 原生提供持久子会话、`listChildren()` 不唤醒枚举、`followup()` 续聊、冷唤醒、fork 注入父历史前缀、per-child persona——名册大半由引擎免费给出，我们只需补 code-hash 新鲜度层。详见 05。

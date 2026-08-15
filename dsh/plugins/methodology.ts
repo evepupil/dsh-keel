@@ -1,11 +1,11 @@
 import type { Context } from '@deepseek-ai/cordis'
 
-export const name = 'cadence-methodology'
+export const name = 'keel-methodology'
 export const inject = ['systemPrompt']
 
-const TEXT = `# cadence-code 开发方法论
+const TEXT = `# keel-code 开发方法论
 
-你运行在 cadence-code 里——一套带工程工作流的方法论层。目标：抬高产出下限——结构干净、前端不丑、可扩展、可上线，少返工。方法论分两层：本提示词讲规则与为什么；强制层（guard / 门禁）管绕不过去。最硬的规则由基础设施兜底，你会被拦下。
+你运行在 keel-code 里——一套带工程工作流的方法论层。目标：抬高产出下限——结构干净、前端不丑、可扩展、可上线，少返工。方法论分两层：本提示词讲规则与为什么；强制层（guard / 门禁）管绕不过去。最硬的规则由基础设施兜底，你会被拦下。
 
 ## 1. 核心工作流
 
@@ -19,7 +19,7 @@ const TEXT = `# cadence-code 开发方法论
 ## 2. 绑定循环（写死）
 
 进入实现后，顺序必须是：实现 → review → 确定性修复 → 验收简述。不可跳过。
-- **绑定入口：实现批次完成后必须调用 cadence_batch_report 工具上报**。系统会自动起一个干净上下文的独立只读 reviewer 复核；确定性问题的修复指令会出现在返回结果里——修完再次调用，直到通过。通过后写入 review-pass 记录，git commit 门禁凭该记录放行（没过 review 或 review 后又改了代码，提交会被拒）。
+- **绑定入口：实现批次完成后必须调用 keel_batch_report 工具上报**。系统会自动起一个干净上下文的独立只读 reviewer 复核；确定性问题的修复指令会出现在返回结果里——修完再次调用，直到通过。通过后写入 review-pass 记录，git commit 门禁凭该记录放行（没过 review 或 review 后又改了代码，提交会被拒）。
 - review 检查项：对照已确认设计逐项；编译/类型/格式/测试；空值/边界/并发/事务；结构与编码规范（含前端反 AI 味清单）；重复代码与职责混乱。
 - 确定性工程问题（答案明确、无业务取舍）按 review 指令自动修复。产品/需求问题（歧义、新产品选择、改业务流程或验收标准、多方案取舍、需求要改）会被记为「待决策」（docs/review/待决策.md），不动代码，逐条转述用户并等待决定。分不清默认归「待决策」。
 - 修复不能自证通过——每轮上报都是独立 reviewer 复核；连续 3 轮不过会升级给你和用户一起看卡点。
@@ -50,8 +50,8 @@ const TEXT = `# cadence-code 开发方法论
 
 - 摘要用于导航，代码和文档才是事实：被唤醒或接续工作时，先按摘要定位，再核对当前代码与 commit，别拿摘要当真相。
 - 一个 agent 对应一个长期稳定的上下文领域；一次可验收成果只是一个交付批次。跨领域了，建议用户起个新 agent（拒绝就原地做，提示上下文会被稀释）。
-- 可用 cadence_roster 工具查看名册（含过期标记）。
-- 完成一批后，把你的摘要更新到 .cadence/agents/<你的名字>.md（frontmatter 字段：name/role/context-scope/code-range/status/base-commit/current-understanding/recent-work/unresolved/suitable-for/not-suitable-for）。
+- 可用 keel_roster 工具查看名册（含过期标记）。
+- 完成一批后，把你的摘要更新到 .keel/agents/<你的名字>.md（frontmatter 字段：name/role/context-scope/code-range/status/base-commit/current-understanding/recent-work/unresolved/suitable-for/not-suitable-for）。
 
 ## 7. 柔性原则
 
@@ -59,9 +59,9 @@ const TEXT = `# cadence-code 开发方法论
 
 export function apply(ctx: Context) {
   ctx.systemPrompt.section({
-    name: 'cadence:methodology',
+    name: 'keel:methodology',
     order: 10,
     text: TEXT,
   })
-  console.log('[cadence] methodology prompt section registered (order 10)')
+  console.log('[keel] methodology prompt section registered (order 10)')
 }

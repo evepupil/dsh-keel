@@ -32,9 +32,9 @@ M0 的价值判断至今成立：整套设计里最不确定的是「方法论�
 - 多 provider：`ctx.llm` 适配器注册表，DeepSeek 直连 + pi-ai 库适配（Anthropic / OpenAI / Google 系）+ OpenAI 兼容网关；`agent/request` 事件甚至能按步骤换 provider/model。
 - 彩蛋：subagent provider 里有 `-claude-code` 和 `-codex`——dsh 能把 Claude Code / Codex 当子 agent 后端调度，已付费的 Claude Code 不作废。
 
-## 映射表：cadence-code 各模块 → dsh 原语
+## 映射表：keel-code 各模块 → dsh 原语
 
-| cadence-code 模块 | dsh 落点 | 状态 |
+| keel-code 模块 | dsh 落点 | 状态 |
 |---|---|---|
 | 方法论 base 提示词 + 创建时注入职责 | `ctx.systemPrompt` 插件贡献提示词片段 + subagent per-child **persona**（只对该子 agent 生效的角色段） | 直接可做 |
 | **Agent 名册与路由**（核心） | **continuable subagent**：持久子会话 + descriptor（label/persona/model）+ `listChildren()` 不唤醒就能枚举 + `followup()` 续聊 + 冷唤醒恢复 + fork provider 注入父历史前缀 | 原生就有，几乎是照着我们设计图实现的 |
@@ -67,7 +67,7 @@ dsh 的 continuable subagent = 一个**持久子 Session**（稳定 id）+ 至�
 
 ## 对路线图的影响【建议，待拍板】
 
-若 dsh 验证通过：**M1（自研 GUI 壳）+ M2（自研 provider 抽象）大半工作量消失**，改为「**cadence-code = 一个 dsh 插件包 / profile**」。M0 不作废：方法论内容（base 提示词、闭环逻辑、反 AI 味清单）直接平移成 prompt 插件和编排逻辑；Claude Code 配置包继续当方法论快速验证场。
+若 dsh 验证通过：**M1（自研 GUI 壳）+ M2（自研 provider 抽象）大半工作量消失**，改为「**keel-code = 一个 dsh 插件包 / profile**」。M0 不作废：方法论内容（base 提示词、闭环逻辑、反 AI 味清单）直接平移成 prompt 插件和编排逻辑；Claude Code 配置包继续当方法论快速验证场。
 
 重心全部压到方法论与开发闭环——正好是我们最值钱、别人没有的部分。
 

@@ -1,7 +1,7 @@
 # Agent 名册与上下文路由
 
 - **模块定位**：让主 agent 拥有「项目团队通讯录」——知道有哪些专职 agent、各自掌握什么上下文、是否适合继续接活。
-- **对应代码**：`config/cadence/`（README + 模板，安装后落在目标项目 `.cadence/agents/`）、`config/hooks/registry-load.mjs`
+- **对应代码**：`config/keel/`（README + 模板，安装后落在目标项目 `.keel/agents/`）、`config/hooks/registry-load.mjs`
 - **所属里程碑**：[M0 — Stage 0 配置包](../roadmap.md#m0)
 - **当前状态**：进行中
 - **最近更新**：2026-08-12
@@ -12,7 +12,7 @@
 
 ## 结构与数据流
 
-每个 agent 一个 `.cadence/agents/<name>.md`，frontmatter + 正文结构化摘要。会话开始由 `registry-load` hook 把名册摘要注入上下文。主 agent 据此路由：
+每个 agent 一个 `.keel/agents/<name>.md`，frontmatter + 正文结构化摘要。会话开始由 `registry-load` hook 把名册摘要注入上下文。主 agent 据此路由：
 
 ```
 新任务进来
@@ -32,7 +32,7 @@
 
 ## 当前实现
 
-`.cadence/agents/_template.md` 定义摘要 schema。`registry-load` hook 在会话开始注入名册。复用/新建判据写进 base CLAUDE.md 的「agent 协作」节。M0 阶段名册是手写 markdown 文件，靠约定维护。
+`.keel/agents/_template.md` 定义摘要 schema。`registry-load` hook 在会话开始注入名册。复用/新建判据写进 base CLAUDE.md 的「agent 协作」节。M0 阶段名册是手写 markdown 文件，靠约定维护。
 
 ## 验证方式
 

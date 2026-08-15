@@ -31,10 +31,10 @@
 
 ## Spike-2 明细（最重要）
 
-插件 `demo-app/plugins/cadence-guard-frontend.ts`（约 100 行 TS，零依赖）：
+插件 `demo-app/plugins/keel-guard-frontend.ts`（约 100 行 TS，零依赖）：
 
 - `ctx.tools.guard()` 注册单调守卫：工具名匹配写入类（write/edit/str_replace/...）→ 递归扫描参数字符串 → 命中业务页路径（pages/views/screens 或 app/**/page.*）且非设计系统目录 → 检查设计系统标志文件（tailwind.config / src/styles/tokens 等）→ 无则返回拒绝原因。
-- 自测方式（**无模型验证法**，可复用）：插件自己注册一个 `cadence_spike_write` 工具，启动 6 秒后用 `ctx.tools.execute()` 走完整管线打三发：
+- 自测方式（**无模型验证法**，可复用）：插件自己注册一个 `keel_spike_write` 工具，启动 6 秒后用 `ctx.tools.execute()` 走完整管线打三发：
   - T1 业务页 + 无设计系统 → **isError=true，拒绝文案原样回流** ✅
   - T2 组件路径 + 无设计系统 → 放行 ✅
   - T3 创建 `src/styles/tokens.ts` 后业务页 → 自动放行 ✅
@@ -66,5 +66,5 @@
 
 ## 追加发现（P1 教训）
 
-1. **绕过 `defineTool` 手写工具定义 = 毒全局**：spike 自测工具用裸对象注册，参数 map 未经 DSL 编译，产出的 schema 根节点无 `type: "object"`，DeepSeek 拒收整个请求——**一个全局坏工具让所有会话每一轮都失败**。教训：cadence 插件一律走 `defineTool` DSL；能按 agent 作用域挂就别全局挂。此故障与 dsh 无关，是我方插件 bug。
+1. **绕过 `defineTool` 手写工具定义 = 毒全局**：spike 自测工具用裸对象注册，参数 map 未经 DSL 编译，产出的 schema 根节点无 `type: "object"`，DeepSeek 拒收整个请求——**一个全局坏工具让所有会话每一轮都失败**。教训：keel 插件一律走 `defineTool` DSL；能按 agent 作用域挂就别全局挂。此故障与 dsh 无关，是我方插件 bug。
 2. **孤儿进程的 stderr 会丢**：TaskStop/杀 shell 不级联杀 node 子进程，且死管道吞掉后续崩溃输出。服务器一律 nohup 重定向到项目内日志文件（现已如此：`demo-app/dsh-server.log`）。

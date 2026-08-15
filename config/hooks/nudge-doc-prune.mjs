@@ -17,5 +17,5 @@ try { input = JSON.parse(raw); } catch {}
 const cmd = input?.tool_input?.command || '';
 if (!/\bgit commit\b/.test(cmd)) process.exit(0);
 
-console.log('[cadence-code] 刚提交。若文档可能落后于代码，调用 doc-prune skill 兜底修剪（补漏/去重/删过期/对齐一致性）。');
+console.log('[keel-code] 刚提交。若文档可能落后于代码，调用 doc-prune skill 兜底修剪（补漏/去重/删过期/对齐一致性）。');
 process.exit(0);

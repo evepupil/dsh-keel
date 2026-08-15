@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
 
-export const name = 'cadence-guard-frontend'
+export const name = 'keel-guard-frontend'
 export const inject = ['tools']
 
 const CWD = process.cwd()
@@ -30,11 +30,11 @@ function collectStrings(v: unknown, out: string[]): void {
   }
 }
 
-interface CadenceConfig { guardFrontend?: boolean; markers?: string[] }
+interface KeelConfig { guardFrontend?: boolean; markers?: string[] }
 
-function loadConfig(): CadenceConfig {
+function loadConfig(): KeelConfig {
   try {
-    return JSON.parse(readFileSync(resolve(CWD, '.cadence', 'config.json'), 'utf8')) as CadenceConfig
+    return JSON.parse(readFileSync(resolve(CWD, '.keel', 'config.json'), 'utf8')) as KeelConfig
   } catch { return {} }
 }
 
@@ -43,7 +43,7 @@ function hasDesignSystem(markers: string[]): boolean {
 }
 
 export function apply(ctx: Context) {
-  console.log('[cadence] guard-frontend registered (escape hatch: .cadence/config.json {"guardFrontend": false})')
+  console.log('[keel] guard-frontend registered (escape hatch: .keel/config.json {"guardFrontend": false})')
 
   ctx.tools.guard((exec: { name: string; arguments: unknown }) => {
     const cfg = loadConfig()
@@ -58,6 +58,6 @@ export function apply(ctx: Context) {
     const markers = cfg.markers && cfg.markers.length > 0 ? cfg.markers : DEFAULT_MARKERS
     if (hasDesignSystem(markers)) return undefined
 
-    return `[cadence] 拦截：要写业务页面 "${target}"，但项目还没建设计系统（token + 基础组件）——这是「积重难返」最贵的一类。请先建 ${join('src', 'styles', 'tokens')}（色彩/字体/间距/圆角/阴影 token）和 ${join('src', 'components', 'ui')} 基础组件，之后本拦截自动放行。确需绕过：.cadence/config.json 设 {"guardFrontend": false}。`
+    return `[keel] 拦截：要写业务页面 "${target}"，但项目还没建设计系统（token + 基础组件）——这是「积重难返」最贵的一类。请先建 ${join('src', 'styles', 'tokens')}（色彩/字体/间距/圆角/阴影 token）和 ${join('src', 'components', 'ui')} 基础组件，之后本拦截自动放行。确需绕过：.keel/config.json 设 {"guardFrontend": false}。`
   })
 }

@@ -19,14 +19,14 @@ const lines = [
 ]
 for (const f of plugins) {
   const id = f.replace('.ts', '')
-  lines.push(`    - id: cadence-${id}`, `      name: '${pathToFileURL(join(here, 'plugins', f)).href}'`)
+  lines.push(`    - id: keel-${id}`, `      name: '${pathToFileURL(join(here, 'plugins', f)).href}'`)
 }
-lines.push(`    - id: cadence-ui`, `      name: '@cadence/dsh-client'`)
+lines.push(`    - id: keel-ui`, `      name: '@keel/dsh-client'`)
 
 writeFileSync(join(here, 'cordis.yml'), lines.join('\n') + '\n')
 console.log(`[gen-patch] 写入 dsh/cordis.yml（${plugins.length} 个插件 + 客户端包）`)
 
-const scopeDir = join(process.env.USERPROFILE ?? process.env.HOME ?? '', '.dsh', 'profiles', 'node_modules', '@cadence')
-console.log('[gen-patch] 客户端包需可从 dsh profile 目录解析为 @cadence/dsh-client。尚未链接时执行（Windows，cmd）：')
+const scopeDir = join(process.env.USERPROFILE ?? process.env.HOME ?? '', '.dsh', 'profiles', 'node_modules', '@keel')
+console.log('[gen-patch] 客户端包需可从 dsh profile 目录解析为 @keel/dsh-client。尚未链接时执行（Windows，cmd）：')
 if (!existsSync(scopeDir)) console.log(`  mkdir "${scopeDir}"`)
 console.log(`  mklink /J "${join(scopeDir, 'dsh-client')}" "${join(here, 'client')}"`)

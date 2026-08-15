@@ -50,7 +50,7 @@ const markers = [
 const hasDesignSystem = markers.some((m) => existsSync(join(cwd, m.split('/').join(sep))));
 if (hasDesignSystem) process.exit(0);
 
-console.error(`[cadence-code] 拦截：要写业务页面 "${norm}"，但项目还没建设计系统（token + 基础组件）。
+console.error(`[keel-code] 拦截：要写业务页面 "${norm}"，但项目还没建设计系统（token + 基础组件）。
 这是「积重难返」最贵的一类——前端没方案、后期改不动。
 请先建：色板/字体/间距/圆角/阴影 token + 一套基础组件，放到 src/styles（tokens）和 src/components/ui。
 建好后本拦截自动放行。要暂时绕过，可在 .claude/settings.json 移除 guard-frontend 钩子。`);

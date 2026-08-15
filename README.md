@@ -1,14 +1,14 @@
-# cadence-code
+# keel-code
 
 一套融合完整 AI 开发工程方法论的工作台，落在 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（dsh）插件层。目标：**抬高产出下限**——让哪怕小白也能用较低人力产出结构干净、前端不丑、可扩展、可上线的产品。柔性 agent 使用（可退化成普通工具）+ 刚性开发流程（设计先行、review 闭环、强制层拦违规），想跳过流程在机械上不可达。
 
-> 工作名 cadence-code（命名待定）。核心理念：**约定优于提示词**——方法论活在绕不过去的基础设施里，不靠 agent 自觉。
+> 工作名 keel-code（命名待定）。核心理念：**约定优于提示词**——方法论活在绕不过去的基础设施里，不靠 agent 自觉。
 
 ## 双载体
 
 | 载体 | 位置 | 说明 |
 |---|---|---|
-| **dsh 插件包**（主线） | [`dsh/`](dsh/README.md) | 方法论提示词 + 强制层 + 闭环编排器（`cadence_batch_report`）+ 名册 + Web UI 节点 |
+| **dsh 插件包**（主线） | [`dsh/`](dsh/README.md) | 方法论提示词 + 强制层 + 闭环编排器（`keel_batch_report`）+ 名册 + Web UI 节点 |
 | Claude Code 配置包（方法论验证场） | [`config/`](config/) | M0 产物：CLAUDE.md / commands / skills / hooks / 名册约定，装进任意项目 |
 
 ## 快速开始（dsh 主线）
@@ -20,7 +20,7 @@ node dsh/gen-patch.mjs                 # 生成本机 cordis.yml
 node_modules/.bin/dsh web --patch <本仓库>/dsh/cordis.yml
 ```
 
-之后：`/board` 看板、`/cadence` 说明；实现批次完成后 agent 必须调 `cadence_batch_report`——独立只读 reviewer 复核，确定性问题的修复指令自动回传，通过后写 review-pass 记录，`git commit` 门禁凭记录放行。产品/需求类问题落 `docs/review/待决策.md` 转述用户。
+之后：`/board` 看板、`/keel` 说明；实现批次完成后 agent 必须调 `keel_batch_report`——独立只读 reviewer 复核，确定性问题的修复指令自动回传，通过后写 review-pass 记录，`git commit` 门禁凭记录放行。产品/需求类问题落 `docs/review/待决策.md` 转述用户。
 
 ## 目录结构
 

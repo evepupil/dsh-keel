@@ -1,14 +1,14 @@
 # UI 节点
 
-- **模块定位**：cadence 的可视化层——把 review 结果与项目状态渲染成 Web UI 聊天节点。M3 首刀（看板 + review 结果两节点）。
-- **对应代码**：`dsh/client/`（客户端包：package.json + lib/host.js + lib/client.js）、`dsh/plugins/loop.ts`（cadence/review 事件发射）、`dsh/plugins/commands.ts`（/board 与 cadence/board 事件）
+- **模块定位**：keel 的可视化层——把 review 结果与项目状态渲染成 Web UI 聊天节点。M3 首刀（看板 + review 结果两节点）。
+- **对应代码**：`dsh/client/`（客户端包：package.json + lib/host.js + lib/client.js）、`dsh/plugins/loop.ts`（keel/review 事件发射）、`dsh/plugins/commands.ts`（/board 与 keel/board 事件）
 - **所属里程碑**：[M3 — P3 可视化](../roadmap.md#m3)
 - **当前状态**：进行中（宿主/客户端链路全通，浏览器目验待用户）
 - **最近更新**：2026-08-15
 
 ## 职责与边界
 
-把 cadence 的过程数据以富节点呈现：批次 review 结果（verdict 徽标 + 分类 findings 列表）、项目看板（里程碑表 + review credit + 待决策数 + 名册）。数据通道是持久会话事件，节点随会话回放。
+把 keel 的过程数据以富节点呈现：批次 review 结果（verdict 徽标 + 分类 findings 列表）、项目看板（里程碑表 + review credit + 待决策数 + 名册）。数据通道是持久会话事件，节点随会话回放。
 
 不做：批注确认交互节点、验收卡片动作、Trajectory 视图（后续批次）。
 
@@ -16,8 +16,8 @@
 
 ```
 宿主                                    浏览器
-cadence_batch_report ──append──> cadence/review 事件
-/board 命令 ───────append──> cadence/board 事件      dsh 会话存储（zstd 落盘）
+keel_batch_report ──append──> keel/review 事件
+/board 命令 ───────append──> keel/board 事件      dsh 会话存储（zstd 落盘）
                                               │ session/event 流
                                               v
                                    客户端 Definition（单事件，seq 作 id）
@@ -38,13 +38,13 @@ cadence_batch_report ──append──> cadence/review 事件
 
 ## 当前实现
 
-两个 Definition（cadence-review、cadence-board）+ 两个渲染器 + 注入式 CSS。宿主：loop.ts 四路结果各发一次 review 事件；/board 命令解析四类数据发 board 事件。
+两个 Definition（keel-review、keel-board）+ 两个渲染器 + 注入式 CSS。宿主：loop.ts 四路结果各发一次 review 事件；/board 命令解析四类数据发 board 事件。
 
-**开发期加载方式（Windows 三坑已记）**：客户端包需从 **profile 目录**解析——junction `~/.dsh/profiles/node_modules/@cadence/dsh-client → dsh/client`，cordis.yml 条目用包名 `'@cadence/dsh-client'`（file:// 条目名不被客户端扫描解析）；`dsh.client.platform` 是必填字符串（缺了扫描静默跳过）；命令 `input.hint` 不允许空串（dsh-commands 直接 throw）。
+**开发期加载方式（Windows 三坑已记）**：客户端包需从 **profile 目录**解析——junction `~/.dsh/profiles/node_modules/@keel/dsh-client → dsh/client`，cordis.yml 条目用包名 `'@keel/dsh-client'`（file:// 条目名不被客户端扫描解析）；`dsh.client.platform` 是必填字符串（缺了扫描静默跳过）；命令 `input.hint` 不允许空串（dsh-commands 直接 throw）。
 
 ## 验证方式
 
-宿主侧已证：服务器日志出现 `commands registered: /registry /board /cadence`；`GET /plugins/@cadence/dsh-client/client.js` 返回 200 且内容为手写 bundle；web 首页 boot 图引用 `plugins/@cadence/dsh-client/client.js`。
+宿主侧已证：服务器日志出现 `commands registered: /registry /board /keel`；`GET /plugins/@keel/dsh-client/client.js` 返回 200 且内容为手写 bundle；web 首页 boot 图引用 `plugins/@keel/dsh-client/client.js`。
 
 浏览器侧（**用户目验通过，2026-08-15**）：`/board` 渲染看板节点（roadmap 缺失提示、review credit、名册行齐全）；随后用户驱动真实批次（GreetingCard 标题下划线 token）走完整闭环——review 第 1 轮通过（无动作 finding 修复后闭环不再空转）、文档/名册同步、提交链完整；agent 还自愈了一次 review-state 工作副本漂移（git restore 回 HEAD 记录）。
 

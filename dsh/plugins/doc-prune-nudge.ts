@@ -1,6 +1,6 @@
 import type { Context } from '@deepseek-ai/cordis'
 
-export const name = 'cadence-doc-prune-nudge'
+export const name = 'keel-doc-prune-nudge'
 export const inject = ['tools']
 
 function collectStrings(v: unknown, out: string[]): void {
@@ -19,12 +19,12 @@ function notice(text: string, summary: string): unknown {
     id: crypto.randomUUID(),
     role: 'user' as const,
     content: [{ type: 'text' as const, text }],
-    source: Object.freeze({ kind: 'plugin' as const, plugin: 'cadence-doc-prune-nudge', form: 'notice' as const, summary }),
+    source: Object.freeze({ kind: 'plugin' as const, plugin: 'keel-doc-prune-nudge', form: 'notice' as const, summary }),
   })
 }
 
 export function apply(ctx: Context) {
-  console.log('[cadence] doc-prune-nudge registered')
+  console.log('[keel] doc-prune-nudge registered')
 
   ctx.on('tools/post-execute', async (exec: { name: string; arguments: unknown; agent?: LooseAgent }, result: { isError: boolean }, next: () => Promise<{ kind: string }>) => {
     const decision = await next()
@@ -34,8 +34,8 @@ export function apply(ctx: Context) {
         collectStrings(exec.arguments, strs)
         if (strs.some((s) => /\bgit commit\b/.test(s)) && typeof exec.agent?.inject === 'function') {
           exec.agent.inject(notice(
-            '[cadence] 刚完成一次提交。检查文档是否落后于代码（roadmap 状态、模块设计文档、agent 名册 .cadence/agents/）：该补的补、该删的删、双向链接是否有效。',
-            'cadence: 提交后文档修剪提醒',
+            '[keel] 刚完成一次提交。检查文档是否落后于代码（roadmap 状态、模块设计文档、agent 名册 .keel/agents/）：该补的补、该删的删、双向链接是否有效。',
+            'keel: 提交后文档修剪提醒',
           ))
         }
       }

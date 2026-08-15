@@ -4,11 +4,11 @@ import { resolve } from 'node:path'
 import { spawn } from 'node:child_process'
 import type { Context } from '@deepseek-ai/cordis'
 
-export const name = 'cadence-loop'
+export const name = 'keel-loop'
 export const inject = ['tools', 'subagents']
 
 const CWD = process.cwd()
-const CADENCE_DIR = resolve(CWD, '.cadence')
+const CADENCE_DIR = resolve(CWD, '.keel')
 const STATE_PATH = resolve(CADENCE_DIR, 'review-state.json')
 const DECISIONS_PATH = resolve(CWD, 'docs', 'review', '待决策.md')
 const MAX_ROUNDS = 3
@@ -27,11 +27,11 @@ export function sh(cmd: string): Promise<string> {
   })
 }
 
-/** 工作树指纹：porcelain（剔除 .cadence）+ 未提交 diff（剔除 .cadence）。review-pass 记录与提交门禁都以它比对。 */
+/** 工作树指纹：porcelain（剔除 .keel）+ 未提交 diff（剔除 .keel）。review-pass 记录与提交门禁都以它比对。 */
 export async function treeHash(): Promise<string> {
   const st = await sh('git status --porcelain')
-  const diff = await sh('git diff HEAD -- . ":(exclude).cadence"')
-  const lines = st.split('\n').filter((l) => l.trim() && !l.includes('.cadence')).sort().join('\n')
+  const diff = await sh('git diff HEAD -- . ":(exclude).keel"')
+  const lines = st.split('\n').filter((l) => l.trim() && !l.includes('.keel')).sort().join('\n')
   return createHash('sha256').update(lines + '\x00' + diff).digest('hex').slice(0, 16)
 }
 
@@ -86,7 +86,7 @@ const REVIEW_SCHEMA = {
 } as const
 
 function reviewerPrompt(args: { batch: string; scope?: string; designDoc?: string }): string {
-  return `你是 cadence 独立 reviewer，以干净上下文复核一个刚完成的实现批次。你是只读角色：禁止修改任何文件、禁止 git 写操作，只阅读和检查。
+  return `你是 keel 独立 reviewer，以干净上下文复核一个刚完成的实现批次。你是只读角色：禁止修改任何文件、禁止 git 写操作，只阅读和检查。
 
 工作目录：${CWD}
 批次描述：${args.batch}
@@ -96,7 +96,7 @@ ${args.designDoc ? `设计文档（对照逐项）：${args.designDoc}` : '（�
 复核清单：
 1. 对照设计文档（如有）：职责边界、结构、关键决策是否落实。
 2. 确定性工程问题：类型/语法错误、空值与边界、明显 bug、需求明确但实现不符。
-3. cadence 规范：按职责拆文件、单一数据源；前端硬规则——颜色/字号/间距/圆角/阴影必须取自 src/styles/tokens（散落硬编码十六进制色值是典型违规）、禁 emoji 图标、禁渐变、禁空话文案。
+3. keel 规范：按职责拆文件、单一数据源；前端硬规则——颜色/字号/间距/圆角/阴影必须取自 src/styles/tokens（散落硬编码十六进制色值是典型违规）、禁 emoji 图标、禁渐变、禁空话文案。
 4. 产品/需求问题：需求歧义、实现暴露出新的产品选择、会改变业务行为或验收标准、多方案取舍——归 decision；分不清的也归 decision。
 
 判定纪律：只报有证据、且需要动作的问题；确认无误的内容不要作为 finding（写进 summary 即可）——「仅记录/无需修改」类条目会卡死闭环。deterministic 必须给出可执行的修复建议。verdict=pass 时 findings 必须为空。全部通过才给 verdict=pass。
@@ -131,17 +131,17 @@ interface LooseSubagents {
   }>
 }
 
-/** UI 通道：把 review 结果作为持久会话事件落档（客户端 cadence-review 节点渲染）。失败绝不影响闭环。 */
+/** UI 通道：把 review 结果作为持久会话事件落档（客户端 keel-review 节点渲染）。失败绝不影响闭环。 */
 function emitReview(agent: LooseAgent | undefined, payload: Record<string, unknown>): void {
-  try { agent?.session?.append?.('cadence/review', { at: new Date().toISOString(), ...payload }) } catch { /* UI 不背锅 */ }
+  try { agent?.session?.append?.('keel/review', { at: new Date().toISOString(), ...payload }) } catch { /* UI 不背锅 */ }
 }
 
 export function apply(ctx: Context) {
-  console.log('[cadence] loop orchestrator registered (cadence_batch_report, binding entry)')
+  console.log('[keel] loop orchestrator registered (keel_batch_report, binding entry)')
 
   ctx.tools.register({
-    name: 'cadence_batch_report',
-    description: '批次完成上报——cadence 绑定闭环的唯一入口。实现批次完成后必须调用：系统自动起独立只读 reviewer 复核，确定性问题的修复指令会出现在返回结果里，修完再次调用直到通过；通过后写入 review-pass 记录，git commit 门禁凭该记录放行。产品/需求类问题会记入 docs/review/待决策.md 并要求转述用户。',
+    name: 'keel_batch_report',
+    description: '批次完成上报——keel 绑定闭环的唯一入口。实现批次完成后必须调用：系统自动起独立只读 reviewer 复核，确定性问题的修复指令会出现在返回结果里，修完再次调用直到通过；通过后写入 review-pass 记录，git commit 门禁凭该记录放行。产品/需求类问题会记入 docs/review/待决策.md 并要求转述用户。',
     parameters: {
       type: 'object',
       properties: {
@@ -157,7 +157,7 @@ export function apply(ctx: Context) {
       render: (_args: unknown, value: unknown) => [{ type: 'text', text: String(value) }],
     },
     async execute(args: unknown, exec: { agent?: LooseAgent; signal?: AbortSignal }) {
-      if (!exec.agent) return 'cadence_batch_report 需要在 agent 会话中调用。'
+      if (!exec.agent) return 'keel_batch_report 需要在 agent 会话中调用。'
       const a = args as { batch: string; scope?: string; designDoc?: string }
       const state = readReviewState()
       const round = (state.roundsSincePass ?? 0) + 1
@@ -169,7 +169,7 @@ export function apply(ctx: Context) {
       let run: Awaited<ReturnType<NonNullable<LooseSubagents['start']>>> | null = null
       try {
         run = await sub.start('spawn', {
-          label: 'cadence-reviewer',
+          label: 'keel-reviewer',
           prompt: [{ type: 'text', text: reviewerPrompt(a) }],
           parent: exec.agent,
           signal: exec.signal ?? new AbortController().signal,
@@ -218,7 +218,7 @@ export function apply(ctx: Context) {
 
       writeReviewState({ ...state, roundsSincePass: round })
       emitReview(exec.agent, { verdict: 'fail', round, batch: a.batch, findings: [...det, ...dec], summary: verdict?.summary })
-      return `❌ review 未通过（第 ${round}/${MAX_ROUNDS} 轮）。修复以下确定性问题后，重新调用 cadence_batch_report：\n${formatFindings(det)}${dec.length > 0 ? `\n另有 ${dec.length} 条待决策已记录（docs/review/待决策.md），向用户转述：\n${formatFindings(dec)}` : ''}`
+      return `❌ review 未通过（第 ${round}/${MAX_ROUNDS} 轮）。修复以下确定性问题后，重新调用 keel_batch_report：\n${formatFindings(det)}${dec.length > 0 ? `\n另有 ${dec.length} 条待决策已记录（docs/review/待决策.md），向用户转述：\n${formatFindings(dec)}` : ''}`
     },
   })
 

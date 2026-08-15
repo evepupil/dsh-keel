@@ -3,7 +3,7 @@ import { join, resolve } from 'node:path'
 import { spawn } from 'node:child_process'
 import type { Context } from '@deepseek-ai/cordis'
 
-export const name = 'cadence-lint-on-write'
+export const name = 'keel-lint-on-write'
 export const inject = ['tools']
 
 const CWD = process.cwd()
@@ -41,8 +41,8 @@ function format(paths: string[]): Promise<void> {
 }
 
 export function apply(ctx: Context) {
-  if (!hasPrettier()) { console.log('[cadence] lint-on-write: no prettier, skip'); return }
-  console.log('[cadence] lint-on-write registered')
+  if (!hasPrettier()) { console.log('[keel] lint-on-write: no prettier, skip'); return }
+  console.log('[keel] lint-on-write registered')
 
   ctx.on('tools/post-execute', async (exec: { name: string; arguments: unknown }, result: { isError: boolean }, next: () => Promise<{ kind: string }>) => {
     const decision = await next()

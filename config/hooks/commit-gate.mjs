@@ -47,6 +47,6 @@ for (const [name, run] of checks) {
 
 if (failed.length === 0) process.exit(0);
 
-console.error(`[cadence-code] 提交门禁未通过：${failed.join('、')}。
+console.error(`[keel-code] 提交门禁未通过：${failed.join('、')}。
 修复后再提交。要暂时跳过，可在 .claude/settings.json 移除 commit-gate 钩子。`);
 process.exit(2);

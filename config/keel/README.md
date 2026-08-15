@@ -1,6 +1,6 @@
 # Agent 名册
 
-cadence-code 的「项目团队通讯录」。每个专职 agent 一个 `.cadence/agents/<name>.md`，按统一 schema 记结构化摘要。会话开始时 `registry-load` hook 把名册汇总表注入上下文，主 agent 据此路由。
+keel-code 的「项目团队通讯录」。每个专职 agent 一个 `.keel/agents/<name>.md`，按统一 schema 记结构化摘要。会话开始时 `registry-load` hook 把名册汇总表注入上下文，主 agent 据此路由。
 
 ## 一个 agent 一个文件
 
