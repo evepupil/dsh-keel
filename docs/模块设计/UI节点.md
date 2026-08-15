@@ -46,13 +46,16 @@ cadence_batch_report ──append──> cadence/review 事件
 
 宿主侧已证：服务器日志出现 `commands registered: /registry /board /cadence`；`GET /plugins/@cadence/dsh-client/client.js` 返回 200 且内容为手写 bundle；web 首页 boot 图引用 `plugins/@cadence/dsh-client/client.js`。
 
-浏览器侧（待用户目验，标准）：刷新页面后 console 出现 `[cadence] client nodes registered`；输入 `/board` 出现看板节点（里程碑表 + review credit + 名册）；跑一轮 `cadence_batch_report` 出现 review 结果节点（verdict 徽标 + findings 列表）；刷新页面节点仍在（事件持久化）。
+浏览器侧（**用户目验通过，2026-08-15**）：`/board` 渲染看板节点（roadmap 缺失提示、review credit、名册行齐全）；随后用户驱动真实批次（GreetingCard 标题下划线 token）走完整闭环——review 第 1 轮通过（无动作 finding 修复后闭环不再空转）、文档/名册同步、提交链完整；agent 还自愈了一次 review-state 工作副本漂移（git restore 回 HEAD 记录）。
+
+遗留观察：review-state.json 被 git 追踪后，工作副本与 HEAD 的漂移需要 agent 手动对齐——待扩展项里记为「状态文件不入库或加一致性校验」。
 
 ## 待扩展项
 
 - 设计批注确认节点（读 diff → 回显理解 → 冻结，M3 核心 UX）
 - 验收卡片（通过/打回动作回写）
 - 待决策队列节点（列表现存条目 + 解决动作）
+- review-state.json 的入库策略（不入库，或提交门禁加一致性校验——本轮出现过工作副本漂移需 agent 手动 restore）
 - Trajectory 视图适配
 - 正式构建链（tsdown + JSX + 类型合并）替代手写 bundle
 - 发布期去 junction（npm 包分发）
