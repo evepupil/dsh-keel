@@ -16,9 +16,9 @@ const REVIEWER_TIMEOUT_MS = 600_000
 
 // ---- 共享工具（commit-gate 也会 import） ----
 
-export function sh(cmd: string): Promise<string> {
+export function sh(cmd: string, cwd: string = CWD): Promise<string> {
   return new Promise((res) => {
-    const child = spawn(cmd, { cwd: CWD, shell: true, windowsHide: true })
+    const child = spawn(cmd, { cwd, shell: true, windowsHide: true })
     let out = ''
     child.stdout?.on('data', (d) => { out += d })
     child.stderr?.on('data', (d) => { out += d })
@@ -28,9 +28,9 @@ export function sh(cmd: string): Promise<string> {
 }
 
 /** 工作树指纹：porcelain（剔除 .keel）+ 未提交 diff（剔除 .keel）。review-pass 记录与提交门禁都以它比对。 */
-export async function treeHash(): Promise<string> {
-  const st = await sh('git status --porcelain')
-  const diff = await sh('git diff HEAD -- . ":(exclude).keel"')
+export async function treeHash(cwd: string = CWD): Promise<string> {
+  const st = await sh('git status --porcelain', cwd)
+  const diff = await sh('git diff HEAD -- . ":(exclude).keel"', cwd)
   const lines = st.split('\n').filter((l) => l.trim() && !l.includes('.keel')).sort().join('\n')
   return createHash('sha256').update(lines + '\x00' + diff).digest('hex').slice(0, 16)
 }

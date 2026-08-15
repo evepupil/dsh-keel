@@ -60,7 +60,7 @@ keel web       # 起工作台
 
 浏览器开 `http://127.0.0.1:3080`：设置→模型配一个 key（机器级，一次即可）→ 把项目目录加为工作区 → 直接说需求。
 
-其他命令：`keel run "<任务>"`（headless，回归/CI 用）、`keel board`（终端看板）、`keel status`、`keel doctor`（环境自检）。Web UI 里：`/board` 看板节点、`/registry` 名册、`/keel` 说明。
+其他命令：`keel selftest`（改动后一键自测：静态 + 纯函数 + 无模型管线，`--smoke` 加真模型冒烟）、`keel run "<任务>"`（headless，回归/CI 用）、`keel board`（终端看板）、`keel status`、`keel doctor`（环境自检）。Web UI 里：`/board` 看板节点、`/registry` 名册、`/keel` 说明。
 
 ## 并行开发
 

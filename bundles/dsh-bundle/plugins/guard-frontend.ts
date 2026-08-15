@@ -16,10 +16,10 @@ const DEFAULT_MARKERS = [
   join('src', 'app', 'globals.css'),
 ]
 
-const isBusinessPage = (p: string) =>
+export const isBusinessPage = (p: string) =>
   /(^|[\\/])(pages|views|screens)[\\/]/.test(p) ||
   /(^|[\\/])(src[\\/])?app[\\/].*[\\/]page\.[a-z]+$/.test(p)
-const isDesignSystemPart = (p: string) =>
+export const isDesignSystemPart = (p: string) =>
   /(^|[\\/])(components|ui|lib|styles|theme|tokens|design)[\\/]/.test(p)
 
 function collectStrings(v: unknown, out: string[]): void {

@@ -28,17 +28,37 @@ function rosterSummary(): string {
   for (const f of readdirSync(dir)) {
     if (!f.endsWith('.md') || f === '_template.md') continue
     try {
-      const txt = readFileSync(join(dir, f), 'utf8')
-      const fm: Record<string, string> = {}
-      const m = txt.match(/^---\r?\n([\s\S]*?)\r?\n---/)
-      if (m) for (const line of m[1].split(/\r?\n/)) {
-        const mm = line.match(/^([\w-]+):\s*(.*)$/)
-        if (mm) fm[mm[1]] = mm[2].trim()
-      }
+      const fm = parseFrontmatter(readFileSync(join(dir, f), 'utf8'))
       rows.push(`${fm.name ?? f.replace(/\.md$/, '')} | ${fm.role ?? '—'} | ${fm.status ?? '—'} | ${fm['base-commit'] ?? '—'}`)
     } catch { /* skip */ }
   }
   return rows.length > 0 ? rows.join('\n') : '名册为空'
+}
+
+/** 纯函数：解析 frontmatter 键值（供 CLI/自测共用）。 */
+export function parseFrontmatter(text: string): Record<string, string> {
+  const fm: Record<string, string> = {}
+  const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)
+  if (m) for (const line of m[1].split(/\r?\n/)) {
+    const mm = line.match(/^([\w-]+):\s*(.*)$/)
+    if (mm) fm[mm[1]] = mm[2].trim()
+  }
+  return fm
+}
+
+/** 纯函数：从 roadmap 文本提取 M 里程碑行（供 CLI/自测共用）。 */
+export function parseRoadmapText(text: string): { milestone: string; goal: string; status: string }[] {
+  const milestones: { milestone: string; goal: string; status: string }[] = []
+  for (const line of text.split(/\r?\n/)) {
+    const t = line.trim()
+    if (!t.startsWith('|') || t.includes('---')) continue
+    const cells = t.split('|').map((c) => c.trim()).filter((_, i, a) => i > 0 && i < a.length)
+    if (cells.length < 3) continue
+    const name = cells[0].replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    if (!/^M\d/.test(name)) continue
+    milestones.push({ milestone: name, goal: cells[1], status: cells[2] })
+  }
+  return milestones
 }
 
 interface SidecarRow { name: string; role: string; status: string; baseCommit: string }
@@ -50,13 +70,7 @@ function sidecarRows(): SidecarRow[] {
   for (const f of readdirSync(dir)) {
     if (!f.endsWith('.md') || f === '_template.md') continue
     try {
-      const txt = readFileSync(join(dir, f), 'utf8')
-      const fm: Record<string, string> = {}
-      const m = txt.match(/^---\r?\n([\s\S]*?)\r?\n---/)
-      if (m) for (const line of m[1].split(/\r?\n/)) {
-        const mm = line.match(/^([\w-]+):\s*(.*)$/)
-        if (mm) fm[mm[1]] = mm[2].trim()
-      }
+      const fm = parseFrontmatter(readFileSync(join(dir, f), 'utf8'))
       rows.push({ name: fm.name ?? f.replace(/\.md$/, ''), role: fm.role ?? '', status: fm.status ?? '', baseCommit: fm['base-commit'] ?? '' })
     } catch { /* skip */ }
   }
@@ -66,17 +80,7 @@ function sidecarRows(): SidecarRow[] {
 function parseRoadmap(): { milestones: { milestone: string; goal: string; status: string }[]; missing: boolean } {
   const p = resolve(CWD, 'docs', 'roadmap.md')
   if (!existsSync(p)) return { milestones: [], missing: true }
-  const milestones: { milestone: string; goal: string; status: string }[] = []
-  for (const line of readFileSync(p, 'utf8').split(/\r?\n/)) {
-    const t = line.trim()
-    if (!t.startsWith('|') || t.includes('---')) continue
-    const cells = t.split('|').map((c) => c.trim()).filter((_, i, a) => i > 0 && i < a.length)
-    if (cells.length < 3) continue
-    const name = cells[0].replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    if (!/^M\d/.test(name)) continue
-    milestones.push({ milestone: name, goal: cells[1], status: cells[2] })
-  }
-  return { milestones, missing: false }
+  return { milestones: parseRoadmapText(readFileSync(p, 'utf8')), missing: false }
 }
 
 function decisionsCount(): number {

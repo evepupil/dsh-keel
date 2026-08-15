@@ -38,7 +38,18 @@ ensureEnv()（每次 web/run 重跑，幂等自愈）：
 
 ## 当前实现
 
-五个命令 + ensureEnv/init/board/doctor/lib。`keel web` 验证链：patch 打印 → 九条 `[keel]` 注册 → `/plugins/keel-dsh-client/client.js` 200 → 首页 boot 图引用。`keel init` 幂等（已存在的项跳过并报告）。
+六个命令 + ensureEnv/init/board/doctor/selftest/lib。`keel web` 验证链：patch 打印 → 九条 `[keel]` 注册 → `/plugins/keel-dsh-client/client.js` 200 → 首页 boot 图引用。`keel init` 幂等（已存在的项跳过并报告）。
+
+### keel selftest（四层，2026-08-16 落地，23/23 验证）
+
+| 层 | 内容 | 成本 |
+|---|---|---|
+| 静态 | 全插件 import、bundle index、client.js 语法、ensureEnv、patch 内容 | 秒级零 token |
+| 纯函数 | parseRoadmapText / parseFrontmatter / isBusinessPage / isDesignSystemPart / treeHash（真改动变指纹 + .keel 剔除，临时 git 夹具） | 零 token |
+| 管线 | 无模型验证法：env `KEEL_SELFTEST=1` 触发 bundle 内置自测（一次性合规 schema 工具走完整 tools 管线三连发），selftest 在临时目录起真 dsh 收集结果 | 零 token，约 20s |
+| 冒烟 `--smoke` | headless 真模型迷你任务，验证 提示词→模型 全链 | 少量 token |
+
+支撑改造：纯函数从插件导出（`treeHash/sh` 加 cwd 参数、`parseFrontmatter/parseRoadmapText` 抽出、路径判定导出）；`lib/board.mjs` 改为 import 同一份解析器——**测的与跑的是同一份代码**，CLI/插件解析逻辑不再双轨。
 
 ## 验证方式
 
@@ -57,3 +68,4 @@ ensureEnv()（每次 web/run 重跑，幂等自愈）：
 | 日期 | 改动 |
 |---|---|
 | 2026-08-16 | M3.5 初版：npm 包形态 + keel CLI 五命令；全局安装端到端验证通过；修悬空 junction 检测坑 |
+| 2026-08-16 | keel selftest 四层自测（23 项）；纯函数从插件导出并去重 CLI 双轨解析 |
