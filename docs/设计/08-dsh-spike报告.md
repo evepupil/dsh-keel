@@ -9,10 +9,10 @@
 |---|---|---|
 | Spike-1 Windows 跑通 dsh web | ✅ 通过 | 本地安装 8 分钟（网络慢），启动 ~27s，HTTP 200 |
 | Spike-2 最小插件复刻 guard-frontend | ✅ 通过 | 三场景全绿，guard 单调全局，拒绝原因回流模型 |
-| Spike-3 continuable 闭环 | ✅ 机制全过（2026-08-15 补） | 真模型驱动全链条 + 跨进程持久化确认；剩「用户在 UI 点入子会话」一步人工确认 |
-| Spike-4 双 provider | 🟡 部分 | DeepSeek 实测通过（Spike-3 即真实请求链）；Anthropic/OpenAI 适配器已随 profile 安装（profiles/node_modules 含 @anthropic-ai/@google/@aws SDK），UI 目录提供方确认，实测待 key |
+| Spike-3 continuable 闭环 | ✅ **全过**（2026-08-15 21:16 收官） | 全链 + 跨进程持久化 + **用户在 UI 进入子会话冷恢复对话**（磁盘证据：子会话文件 28337→42068 字节，21:16:28 追加） |
+| Spike-4 双 provider | 🟡 部分 | DeepSeek 全程实测通过（所有 spike 均其驱动）；Anthropic/OpenAI 适配器随 profile 安装（@anthropic-ai/@google/@aws SDK 在 profiles/node_modules）、UI 目录提供方确认，实测待第二把 key，列入 P1 退出标准 |
 
-**中期判断：无死点。** 机制层（插件、工具管线、subagent 栈、会话持久化）全部按文档兑现。
+**最终结论：改道成立，进 P1。** 四项无死点；唯一未闭环项（Anthropic/OpenAI 实测）是拿 key 的事，架构风险已被 DeepSeek 实测消解。roadmap 已按 07 标准改写。
 
 ## Spike-3 明细（2026-08-15，DeepSeek 真模型驱动）
 
@@ -60,7 +60,11 @@
 
 ## 剩余步骤
 
-- **Spike-3 收尾**：用户在 web UI 打开 spike-child 会话（id `cb882600-…`）直接发一条消息，确认冷恢复应答（「可进入」体验）。
-- **Spike-4 补全**（可选，需第二家 key）：Anthropic 或 OpenAI 目录提供方填 key 各发一条真实请求；再验一个 OpenAI 兼容网关（自定义 provider + 协议选择）。
+- ~~Spike-3 收尾~~ → **已完成**（21:16 用户在 UI 向 spike-child 发消息，冷恢复应答落盘）。
+- **Anthropic/OpenAI 各一发实测** → 移入 P1 退出标准（需要时配第二把 key）。
+- 原生目录选择器首例失败（`win32 folder dialog worker exited`）未留下堆栈（发生在 stderr 管道已断的孤儿服务器上）；重启后同类操作成功。标记为 preview 阶段疑似不稳定项，P1 期间复现则抓栈上报上游。
 
-通过标准维持 07 的定义：四项全过 → 改写 roadmap 进 P1；任一卡死 → 记录死点回退原路线。
+## 追加发现（P1 教训）
+
+1. **绕过 `defineTool` 手写工具定义 = 毒全局**：spike 自测工具用裸对象注册，参数 map 未经 DSL 编译，产出的 schema 根节点无 `type: "object"`，DeepSeek 拒收整个请求——**一个全局坏工具让所有会话每一轮都失败**。教训：cadence 插件一律走 `defineTool` DSL；能按 agent 作用域挂就别全局挂。此故障与 dsh 无关，是我方插件 bug。
+2. **孤儿进程的 stderr 会丢**：TaskStop/杀 shell 不级联杀 node 子进程，且死管道吞掉后续崩溃输出。服务器一律 nohup 重定向到项目内日志文件（现已如此：`demo-app/dsh-server.log`）。

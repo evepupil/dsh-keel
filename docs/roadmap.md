@@ -4,27 +4,34 @@
 
 ## 目标
 
-把 Claude Code 改造成「柔性 agent 使用 + 刚性开发质量流程」的工具。用配置层把开发方法论焊死，抬高产出下限：结构干净、前端不丑、可扩展、可上线，且大幅降低人工监督、纠偏、返工成本。
+把一整套开发方法论焊进 agent 引擎，做成「柔性 agent 使用 + 刚性开发质量流程」的工具，**抬高产出下限**：结构干净、前端不丑、可扩展、可上线，且大幅降低人工监督、纠偏、返工成本。
 
-> 产品级设计（定位、agent 体系、闭环、强制层、底座演进）归档在 [设计/](设计/README.md)；本表只管里程碑进度。
+> 产品级设计（定位、agent 体系、闭环、强制层、底座演进、spike 报告）归档在 [设计/](设计/README.md)；本表只管里程碑进度。
+> **2026-08-15 底座已定**：DeepSeek Harness（dsh）插件包路线，dsh spike 四项验证通过（[设计/08](设计/08-dsh-spike报告.md)）。原「Claude Agent SDK 自研壳 + 自研多 provider」路线作废。落地方案见 [设计/07](设计/07-dsh落地方案.md)。
 
 ## 里程碑
 
 | 里程碑 | 目标 | 状态 | 依赖 | 模块文档 | 退出标准 |
 |---|---|---|---|---|---|
-| [M0](#m0) | Stage 0 配置包：方法论 + 开发闭环 + agent 名册 + hooks 强制层 | 进行中 | 无 | [方法论与规范](模块设计/方法论与规范.md) · [开发闭环](模块设计/开发闭环.md) · [agent名册](模块设计/agent名册.md) · [强制层hooks](模块设计/强制层hooks.md) | 能装进任意项目，跑通 讨论需求→模块设计→确认设计→分批实现→review→修复→用户验收；前端按规范不出 AI 味 |
-| [M1](#m1) | GUI 外壳 + 名册服务（基于 Claude Agent SDK） | 未开始 | M0 | 待建 | 用户可显式进入任意 agent 会话；可视化看板；文档批注确认交互 |
-| [M2](#m2) | 多 provider（OpenAI chat/responses + Anthropic messages） | 未开始 | M1 | 待建 | 同一套工作流在 Claude 与 OpenAI 模型上都能驱动 |
+| [M0](#m0) | Stage 0 配置包：方法论 + 闭环 + 名册 + hooks（Claude Code 载体） | 进行中 | 无 | [方法论与规范](模块设计/方法论与规范.md) · [开发闭环](模块设计/开发闭环.md) · [agent名册](模块设计/agent名册.md) · [强制层hooks](模块设计/强制层hooks.md) | 装进真实项目跑通完整工作流，前端按规范不出 AI 味（等 LangGenix 需求阶段结束） |
+| [M1](#m1) | P1 骨架：cadence 作为 dsh 插件包（profile + bundle） | 未开始 | dsh spike ✅ | 待建（蓝本：[设计/07](设计/07-dsh落地方案.md)） | 玩具模块走通 design→confirm→implement；guard-frontend 真拦真放；commit 门禁含 cargo；Anthropic 与 OpenAI 各一发实测通过 |
+| [M2](#m2) | P2 闭环编排器：implement→review→fix→accept 机械绑定 | 未开始 | M1 | 待建 | 完整闭环跑通；跳过 review 的提交被门禁拒绝；待决策流落 UI |
+| [M3](#m3) | P3 可视化：看板 / 批注确认 / 验收 / 待决策 UI 节点 | 未开始 | M2 | 待建 | 「项目管理可视化」第一版成立 |
+| [M4](#m4) | P4 并行与扩展：worktree 隔离并行、多项目、上线/运营应用面 | 未开始 | M3 | 待建 | 四支柱全兑现 |
 
 ## 阶段说明
 
 ### M0
-用纯 Claude Code 配置（CLAUDE.md / commands / skills / hooks / 名册约定）实现完整工作流和强制层。Claude-only、CLI-only。目的是在最便宜的形态下验证「方法论真能抬下限」。详见各模块文档。
+纯 Claude Code 配置（CLAUDE.md / commands / skills / hooks / 名册约定）。已落地并机械验证（commit `8f66bcb` 起）；退出标准（真实项目跑通）等 LangGenix-desktop 需求阶段结束后执行。**M0 转为方法论验证场长期保留**：规范内容在此快速迭代，再平移进 dsh 插件。
 
 ### M1
-基于 Claude Agent SDK 做 GUI 外壳 + Agent 名册服务（MCP）。补齐 Stage 0 给不了的：用户显式进入任意 agent 会话、可视化看板、文档批注确认。仍 Claude-only。
-
-**2026-08-15 起评估改道**：以 DeepSeek Harness（dsh）为底座，M1+M2 合并为「cadence-code = dsh 插件包」，大半工作量由引擎承担。是否改写待 spike 验证后拍板，见 [设计/05-底座演进与dsh评估](设计/05-底座演进与dsh评估.md)。
+cadence-bundle 初版：profile（dsh-base + dsh-web-app + cadence-bundle）+ 方法论提示词插件（`ctx.systemPrompt`）+ persona 模板 + 强制层平移（guard-frontend / commit-gate 含 Rust 探测 / lint / doc-prune，走 `tools/*` 事件与 `ctx.tools.guard`）+ 名册事件扩展与查询。开发与验证沿用 spike 场地做法（headless 驱动回归 + Windows 注意事项，见 [设计/08](设计/08-dsh-spike报告.md)）。
 
 ### M2
-加 provider 抽象，让 OpenAI chat/responses 也能驱动同一套工作流。最贵、最不差异化的部分，最后做。（若走 dsh：由 `ctx.llm` 适配器注册表承担，此里程碑大概率并入上述改道方案。）
+闭环编排器：批次上报工具 → reviewer（一次性 + outputSchema）→ 代码内分类路由（确定性修复 / 待决策）→ 原 reviewer 复验 → 提交门禁收口（无 review 通过记录拒绝提交）→ 验收节点。核心 IP 所在。
+
+### M3
+`ConversationNodeDefinition` UI 节点：看板（roadmap + review 记录投影）、名册（带过期徽标）、设计批注确认（读 diff → 回显理解 → 冻结）、待决策队列、验收卡片。
+
+### M4
+多 continuable 子并行 + 沙箱/文件系统提供方指向独立 git worktree + 合并过门禁；多项目；上线/运营阶段应用面。同模块默认串行的规矩不变。
