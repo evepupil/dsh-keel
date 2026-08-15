@@ -14,7 +14,7 @@
 | 里程碑 | 目标 | 状态 | 依赖 | 模块文档 | 退出标准 |
 |---|---|---|---|---|---|
 | [M0](#m0) | Stage 0 配置包：方法论 + 闭环 + 名册 + hooks（Claude Code 载体） | 进行中 | 无 | [方法论与规范](模块设计/方法论与规范.md) · [开发闭环](模块设计/开发闭环.md) · [agent名册](模块设计/agent名册.md) · [强制层hooks](模块设计/强制层hooks.md) | 装进真实项目跑通完整工作流，前端按规范不出 AI 味（等 LangGenix 需求阶段结束） |
-| [M1](#m1) | P1 骨架：cadence 作为 dsh 插件包（profile + bundle） | 未开始 | dsh spike ✅ | 待建（蓝本：[设计/07](设计/07-dsh落地方案.md)） | 玩具模块走通 design→confirm→implement；guard-frontend 真拦真放；commit 门禁含 cargo；Anthropic 与 OpenAI 各一发实测通过 |
+| [M1](#m1) | P1 骨架：cadence 作为 dsh 插件包（profile + bundle） | 进行中 | dsh spike ✅ | [dsh插件包](模块设计/dsh插件包.md) | 玩具模块走通 design→confirm→implement ✅；guard 真拦真放 ✅；commit 门禁拦截/放行 ✅；cargo 分支待 LangGenix 实测；Anthropic/OpenAI 实测待 key |
 | [M2](#m2) | P2 闭环编排器：implement→review→fix→accept 机械绑定 | 未开始 | M1 | 待建 | 完整闭环跑通；跳过 review 的提交被门禁拒绝；待决策流落 UI |
 | [M3](#m3) | P3 可视化：看板 / 批注确认 / 验收 / 待决策 UI 节点 | 未开始 | M2 | 待建 | 「项目管理可视化」第一版成立 |
 | [M4](#m4) | P4 并行与扩展：worktree 隔离并行、多项目、上线/运营应用面 | 未开始 | M3 | 待建 | 四支柱全兑现 |
