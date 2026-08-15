@@ -24,6 +24,23 @@ keel web                                    # 起工作台 → 浏览器开 http
 
 之后：`/board` 看板、`/keel` 说明；实现批次完成后 agent 必须调 `keel_batch_report`——独立只读 reviewer 复核，确定性问题的修复指令自动回传，通过后写 review-pass 记录，`git commit` 门禁凭记录放行。产品/需求类问题落 `docs/review/待决策.md` 转述用户。
 
+## 并行开发（多 agent 同时干活）
+
+提交门禁按**工作树**核验 review 记录——同一个工作树里多个 agent 的改动会互相挡提交。并行的方式是**一个 agent 一个 git worktree**，状态天然隔离：
+
+```powershell
+git worktree add ../proj-fe -b feat-fe
+cd ..\proj-fe
+keel init
+keel web --port 0        # 端口 0 = 系统自动挑空闲端口，启动日志会打印实际地址
+# 另开终端：git worktree add ../proj-api -b feat-api → 同样 keel init + keel web --port 0
+# 各自走完整闭环（review、门禁互不影响），完成后回主仓 git merge
+```
+
+要点：`.keel/` 状态与 `docs/` 都随 worktree 独立；汇合时冲突走正常 git merge。同一工作树内的单人/单 agent 流程不受影响。
+
+已知取舍（后续 M4 会做按路径的 review credit）：单工作树内并行会导致门禁互相拦截——上面 worktree 模式就是当前的正解。
+
 ## 目录结构
 
 ```
