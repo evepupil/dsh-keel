@@ -16,7 +16,7 @@
 | [M0](#m0) | Stage 0 配置包：方法论 + 闭环 + 名册 + hooks（Claude Code 载体） | 进行中 | 无 | [方法论与规范](模块设计/方法论与规范.md) · [开发闭环](模块设计/开发闭环.md) · [agent名册](模块设计/agent名册.md) · [强制层hooks](模块设计/强制层hooks.md) | 装进真实项目跑通完整工作流，前端按规范不出 AI 味（等 LangGenix 需求阶段结束） |
 | [M1](#m1) | P1 骨架：cadence 作为 dsh 插件包（profile + bundle） | 进行中 | dsh spike ✅ | [dsh插件包](模块设计/dsh插件包.md) | 玩具模块走通 design→confirm→implement ✅；guard 真拦真放 ✅；commit 门禁拦截/放行 ✅；cargo 分支待 LangGenix 实测；Anthropic/OpenAI 实测待 key |
 | [M2](#m2) | P2 闭环编排器：implement→review→fix→accept 机械绑定 | 进行中 | M1 | [闭环编排器](模块设计/闭环编排器.md) | 完整闭环跑通 ✅（修复-通过-提交链）；跳过 review 的提交被门禁拒绝 ✅；待决策落档+转述+解锁 ✅（UI 呈现归 M3） |
-| [M3](#m3) | P3 可视化：看板 / 批注确认 / 验收 / 待决策 UI 节点 | 未开始 | M2 | 待建 | 「项目管理可视化」第一版成立 |
+| [M3](#m3) | P3 可视化：看板 / 批注确认 / 验收 / 待决策 UI 节点 | 进行中 | M2 | [UI节点](模块设计/UI节点.md) | 「项目管理可视化」第一版成立（看板+review 节点已通宿主链路，浏览器目验进行中；批注确认/验收节点待做） |
 | [M4](#m4) | P4 并行与扩展：worktree 隔离并行、多项目、上线/运营应用面 | 未开始 | M3 | 待建 | 四支柱全兑现 |
 
 ## 阶段说明

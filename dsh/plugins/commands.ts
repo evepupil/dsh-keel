@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
+import { readReviewState } from './loop.ts'
 
 export const name = 'cadence-commands'
 export const inject = ['commands']
@@ -8,7 +9,7 @@ export const inject = ['commands']
 const CWD = process.cwd()
 
 interface CommandInvocation {
-  agent: { id?: string }
+  agent: { id?: string; session?: { append?: (type: string, data: unknown) => unknown } }
   rawInput: string
 }
 interface CommandResult { kind: 'success' | 'error'; text: string }
@@ -18,7 +19,7 @@ const HELP = `cadence 工作流：讨论 → /设计确认 → 实现（绑定 r
 - 名册：.cadence/agents/<name>.md；工具 cadence_roster 可查（含过期标记）
 - 强制层：guard-frontend（设计系统未建拦业务页）、commit-gate（typecheck/lint/test/cargo clippy 不过拦提交）
 - 逃生舱：.cadence/config.json {"guardFrontend": false, "commitGate": false}
-- /registry 查看名册摘要`
+- /registry 查看名册摘要；/board 渲染看板节点（里程碑+review+待决策+名册）`
 
 function rosterSummary(): string {
   const dir = resolve(CWD, '.cadence', 'agents')
@@ -40,18 +41,94 @@ function rosterSummary(): string {
   return rows.length > 0 ? rows.join('\n') : '名册为空'
 }
 
+interface SidecarRow { name: string; role: string; status: string; baseCommit: string }
+
+function sidecarRows(): SidecarRow[] {
+  const dir = resolve(CWD, '.cadence', 'agents')
+  if (!existsSync(dir)) return []
+  const rows: SidecarRow[] = []
+  for (const f of readdirSync(dir)) {
+    if (!f.endsWith('.md') || f === '_template.md') continue
+    try {
+      const txt = readFileSync(join(dir, f), 'utf8')
+      const fm: Record<string, string> = {}
+      const m = txt.match(/^---\r?\n([\s\S]*?)\r?\n---/)
+      if (m) for (const line of m[1].split(/\r?\n/)) {
+        const mm = line.match(/^([\w-]+):\s*(.*)$/)
+        if (mm) fm[mm[1]] = mm[2].trim()
+      }
+      rows.push({ name: fm.name ?? f.replace(/\.md$/, ''), role: fm.role ?? '', status: fm.status ?? '', baseCommit: fm['base-commit'] ?? '' })
+    } catch { /* skip */ }
+  }
+  return rows
+}
+
+function parseRoadmap(): { milestones: { milestone: string; goal: string; status: string }[]; missing: boolean } {
+  const p = resolve(CWD, 'docs', 'roadmap.md')
+  if (!existsSync(p)) return { milestones: [], missing: true }
+  const milestones: { milestone: string; goal: string; status: string }[] = []
+  for (const line of readFileSync(p, 'utf8').split(/\r?\n/)) {
+    const t = line.trim()
+    if (!t.startsWith('|') || t.includes('---')) continue
+    const cells = t.split('|').map((c) => c.trim()).filter((_, i, a) => i > 0 && i < a.length)
+    if (cells.length < 3) continue
+    const name = cells[0].replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    if (!/^M\d/.test(name)) continue
+    milestones.push({ milestone: name, goal: cells[1], status: cells[2] })
+  }
+  return { milestones, missing: false }
+}
+
+function decisionsCount(): number {
+  const p = resolve(CWD, 'docs', 'review', '待决策.md')
+  if (!existsSync(p)) return 0
+  return (readFileSync(p, 'utf8').match(/^## /gm) ?? []).length
+}
+
+function buildBoardPayload(): Record<string, unknown> {
+  const { milestones, missing } = parseRoadmap()
+  return {
+    at: new Date().toISOString().replace('T', ' ').slice(0, 19),
+    roadmap: !missing,
+    milestones,
+    review: readReviewState(),
+    decisions: decisionsCount(),
+    agents: sidecarRows(),
+  }
+}
+
+interface LooseCommands {
+  register: (def: unknown) => () => void
+}
+
 export function apply(ctx: Context) {
-  ctx.inject(['commands'], (commandCtx: Context) => {
-    commandCtx.commands.register({
-      name: 'registry',
-      description: '查看 cadence agent 名册摘要（宿主侧，不消耗模型轮次）',
-      handler: (_inv: CommandInvocation): CommandResult => ({ kind: 'success', text: rosterSummary() }),
-    } as never)
-    commandCtx.commands.register({
-      name: 'cadence',
-      description: 'cadence 工作流与强制层说明',
-      handler: (_inv: CommandInvocation): CommandResult => ({ kind: 'success', text: HELP }),
-    } as never)
-    console.log('[cadence] commands registered: /registry /cadence')
+  const commands = (ctx as unknown as { commands?: LooseCommands }).commands
+  if (!commands) {
+    console.log('[cadence] commands service unavailable — /registry /board /cadence not registered')
+    return
+  }
+  commands.register({
+    name: 'registry',
+    description: '查看 cadence agent 名册摘要（宿主侧，不消耗模型轮次）',
+    handler: (_inv: CommandInvocation): CommandResult => ({ kind: 'success', text: rosterSummary() }),
   })
+  commands.register({
+    name: 'board',
+    description: '渲染 cadence 看板节点：里程碑 + review 状态 + 待决策数 + 名册',
+    handler: (inv: CommandInvocation): CommandResult => {
+      const payload = buildBoardPayload()
+      try {
+        inv.agent?.session?.append?.('cadence/board', payload)
+        return { kind: 'success', text: '看板已作为节点渲染（若未见，刷新页面后重试）。' }
+      } catch (e) {
+        return { kind: 'error', text: '看板事件写入失败：' + String(e) }
+      }
+    },
+  })
+  commands.register({
+    name: 'cadence',
+    description: 'cadence 工作流与强制层说明',
+    handler: (_inv: CommandInvocation): CommandResult => ({ kind: 'success', text: HELP }),
+  })
+  console.log('[cadence] commands registered: /registry /board /cadence')
 }

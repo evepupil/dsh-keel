@@ -15,5 +15,7 @@
       name: 'file:///C:/code/cadence-code/dsh/plugins/roster.ts'
     - id: cadence-loop
       name: 'file:///C:/code/cadence-code/dsh/plugins/loop.ts'
+    - id: cadence-ui
+      name: '@cadence/dsh-client'
     - id: cadence-commands
       name: 'file:///C:/code/cadence-code/dsh/plugins/commands.ts'

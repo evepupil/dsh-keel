@@ -123,12 +123,17 @@ function collectStrings(v: unknown, out: string[]): void {
   }
 }
 
-interface LooseAgent { id?: string }
+interface LooseAgent { id?: string; session?: { append?: (type: string, data: unknown) => unknown } }
 interface LooseSubagents {
   start?: (name: string, req: unknown) => Promise<{
     result: Promise<{ stopReason: string; structured?: unknown; output?: unknown[] }>
     dispose: () => Promise<void>
   }>
+}
+
+/** UI 通道：把 review 结果作为持久会话事件落档（客户端 cadence-review 节点渲染）。失败绝不影响闭环。 */
+function emitReview(agent: LooseAgent | undefined, payload: Record<string, unknown>): void {
+  try { agent?.session?.append?.('cadence/review', { at: new Date().toISOString(), ...payload }) } catch { /* UI 不背锅 */ }
 }
 
 export function apply(ctx: Context) {
@@ -194,21 +199,25 @@ export function apply(ctx: Context) {
       if (dec.length > 0) appendDecisions(dec, a.batch)
 
       if (det.length === 0 && dec.length > 0) {
+        emitReview(exec.agent, { verdict: 'decision', round, batch: a.batch, findings: dec, summary: verdict?.summary })
         return `⏸ review 发现 ${dec.length} 条需用户拍板的问题，已记录到 docs/review/待决策.md。本批挂起（未写 review-pass）。\n请向用户逐条转述并等待决定，不要自行取舍：\n${formatFindings(dec)}`
       }
 
       if (verdict?.verdict === 'pass' && det.length === 0) {
         const tree = await treeHash()
         writeReviewState({ roundsSincePass: 0, lastPass: { tree, at: new Date().toISOString(), batch: a.batch } })
+        emitReview(exec.agent, { verdict: 'pass', round, batch: a.batch, summary: verdict.summary ?? '', treeHash: tree })
         return `✅ review 通过（第 ${round} 轮）。${verdict.summary ?? ''}${notes.length > 0 ? `\n（reviewer 备注：${notes.map((n) => n.issue).join('；')}）` : ''}\nreview-pass 记录已写入（tree=${tree}），git commit 门禁将凭此放行。\n下一步：向用户输出验收简述（本批完成什么 / 在哪看 / 预期 / 边界），然后提交。${dec.length > 0 ? `\n另有 ${dec.length} 条待决策已记录（docs/review/待决策.md），验收时一并转述。` : ''}`
       }
 
       if (round >= MAX_ROUNDS) {
         appendDecisions([{ issue: `review 连续 ${round} 轮未通过，升级处理：需用户介入判断卡点`, category: 'decision' }], a.batch)
+        emitReview(exec.agent, { verdict: 'escalated', round, batch: a.batch, findings: det, summary: verdict?.summary })
         return `⛔ review 连续 ${round} 轮未通过（上限 ${MAX_ROUNDS}）。已升级为待决策。\n最后未通过的原因：\n${formatFindings(det)}\n请停下，向用户说明卡点与已尝试的修复。`
       }
 
       writeReviewState({ ...state, roundsSincePass: round })
+      emitReview(exec.agent, { verdict: 'fail', round, batch: a.batch, findings: [...det, ...dec], summary: verdict?.summary })
       return `❌ review 未通过（第 ${round}/${MAX_ROUNDS} 轮）。修复以下确定性问题后，重新调用 cadence_batch_report：\n${formatFindings(det)}${dec.length > 0 ? `\n另有 ${dec.length} 条待决策已记录（docs/review/待决策.md），向用户转述：\n${formatFindings(dec)}` : ''}`
     },
   })
