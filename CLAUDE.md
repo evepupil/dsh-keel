@@ -1,37 +1,40 @@
 # cadence-code
 
-一套带工程工作流和 agent 自动对话管理的方法论，落在 Claude Code 配置层。把 Claude Code 变成「柔性 agent 使用 + 刚性开发质量流程」的工具，**抬高产出下限**——哪怕小白，也能用较低人力产出结构干净、前端不丑、可扩展、可上线的产品。
+把开发方法论焊进 agent 引擎的工作台：dsh 插件包（主线）+ Claude Code 配置包（方法论验证场）。**抬高产出下限**——结构干净、前端不丑、可扩展、可上线，少返工。
 
-> 工作名 cadence-code（命名是下游，随时可改）。
+> 工作名 cadence-code（命名待定，见 docs/设计/01）。
 
 ## 这是什么
 
-做法是把一整套开发方法论焊进 Claude Code 的配置层（`CLAUDE.md` / `commands` / `skills` / `hooks`），让 agent 绕不过去。方法论活在「绕不过去的基础设施」里，不靠 agent 自觉——这是下限能稳的关键。
+理念：**约定优于提示词**。好结构不能靠用户会问，必须让 agent 自动遵守约定——所以方法论活在「绕不过去的基础设施」里（guard / 提交门禁 / 闭环编排器），提示词只讲规则和为什么。
 
-完整理念与阶段划分见 [docs/roadmap.md](docs/roadmap.md)。当前在 **M0（Stage 0 配置包）**。
+- **柔性 agent**：没有固定编制，建 agent 时注入职责；拒绝推荐就退化成普通工具 + review 工作流，可接受。
+- **刚性闭环**：进入实现必走 `cadence_batch_report`（绑定入口）→ 独立只读 reviewer → 确定性问题自动修 → 待决策转述用户 → review-pass 凭工作树指纹放行提交。
+- **前端反 AI 味**：设计系统先于业务页面（guard 强制）、token 单一数据源、反模式清单（禁 emoji 图标/紫粉渐变/空话文案）。
 
 ## 目录结构
 
 ```
-config/                       可安装到任意目标项目的配置包（本仓库核心产物）
-  CLAUDE.md                   所有 agent 共享的方法论 base 提示词
-  commands/                   开发闭环的 slash 命令
-  skills/                     模型自动调用的工作流（dev-loop、doc-prune）
-  hooks/                      绕不过去的强制层（零依赖 Node 脚本）
-  settings.template.json      hook 接线模板
-  cadence/                    agent 名册目录与约定（安装后落在目标项目 .cadence/）
-docs/                         roadmap 与模块设计文档（开发 cadence-code 自身用，不安装）
-install/install.ps1           把 config/ 套到目标项目
+dsh/                 主线：dsh 插件包（plugins/ 宿主插件 + client/ UI 节点包），见 dsh/README.md
+config/              Claude Code 配置包（M0 方法论验证场）
+install/             config/ 安装器
+docs/
+  ├── roadmap.md     里程碑 M0-M4（一句话进度 + 模块文档入口）
+  ├── 设计/          产品设计（定位/agent体系/闭环/强制层/dsh评估与spike/落地方案）
+  └── 模块设计/       实现归档（dsh插件包/闭环编排器/UI节点/M0 四份）
 ```
 
 ## 开发约定
 
-- 改 `config/` 下任何配置，同步改 `docs/模块设计/` 对应文档；文档与代码不一致时立即修文档。
-- roadmap 只记一句话进度 + 模块文档入口，细节进模块文档。双向链接保持有效。
-- 里程碑状态只用：未开始 / 进行中 / 阻塞 / 已完成。没有测试或可运行结果，不标已完成。
-- hooks 是 `.mjs`，零依赖（仅 Node 内置），跨平台；改完本地跑一遍验证不报错。
-- 换行：仓库 `core.autocrlf=false`，`.gitattributes` 固定规则；`.ps1/.cmd/.bat` 用 CRLF，其余 LF。
+- 改 `dsh/plugins/` 或 `dsh/client/`，同步改 `docs/模块设计/` 对应文档；文档与代码不一致时立即修文档。
+- roadmap 只记一句话进度；里程碑状态只用：未开始/进行中/阻塞/已完成。没有测试或可运行结果，不标已完成。
+- **dsh 插件**：零外部运行时 import（只 `node:*`；类型 import 擦除）；工具 parameters 手写 JSON Schema（根必须 `type:'object'`，DSL map 会毒死全部会话）；UI 数据走 `session.append` 持久事件且 try/catch 不背锅。
+- **门禁**：插件改完 `node -e "import('file:///<绝对路径>')"` 校验；客户端 `node --check dsh/client/lib/client.js`；行为回归用 headless（`--profile headless --patch <repo>/dsh/cordis.yml "<任务>"`，纯 stdout）。
+- `dsh/cordis.yml` 由 `node dsh/gen-patch.mjs` 生成本机路径版，**不入库**；客户端包需 junction 到 `~/.dsh/profiles/node_modules/@cadence/dsh-client`（见 dsh/README.md 的坑清单）。
+- M0 的 `config/` 改动走原门禁：hooks 过 `node --check` + 行为测试；installer 干跑幂等验证。
+- 换行：`.gitattributes` 固定；`.ps1/.cmd/.bat` CRLF，其余 LF。`install.ps1` 必须 UTF-8 BOM。
+- commit 消息中文、说 why；一次多需求拆多个 commit；关联远端时门禁过完直接 push。
 
 ## 当前状态
 
-M0 进行中。退出标准：能装进任意项目，跑通「讨论需求 → 模块设计 → 确认设计 → 分批实现 → review → 修复 → 用户验收」，且前端按规范不出 AI 味。
+M0（配置包，待真实项目终验）· M1（dsh 骨架 ✅）· M2（闭环编排器 ✅ 三路径）· M3（可视化，看板+review 节点已验，剩批注/验收/待决策节点）· M4（未开始）。详见 [docs/roadmap.md](docs/roadmap.md)。

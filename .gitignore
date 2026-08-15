@@ -22,3 +22,9 @@ pnpm-lock.yaml
 # 安装到目标项目后产生的运行时产物（理论上不会出现在本仓库）
 .cadence/agents/*.md
 !.cadence/agents/_template.md
+
+# 本机生成的 dsh patch（每台机器路径不同，用 gen-patch.mjs 再生成）
+dsh/cordis.yml
+
+# 日志
+*.log

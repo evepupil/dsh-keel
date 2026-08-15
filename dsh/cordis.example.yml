@@ -1,0 +1,23 @@
+# cadence bundle 挂载模板——真实文件由 `node dsh/gen-patch.mjs` 按本机路径生成（cordis.yml，已 gitignore）。
+# 手工填写时注意：
+# - Windows 上路径必须是 file:// URL（裸 C:/ 报 ERR_UNSUPPORTED_ESM_URL_SCHEME）
+# - 客户端包条目用包名 '@cadence/dsh-client'，需先链接到 dsh profile 的 node_modules（见 dsh/README.md）
+- insert:
+    - id: cadence-methodology
+      name: 'file:///D:/your/path/cadence-code/dsh/plugins/methodology.ts'
+    - id: cadence-guard-frontend
+      name: 'file:///D:/your/path/cadence-code/dsh/plugins/guard-frontend.ts'
+    - id: cadence-commit-gate
+      name: 'file:///D:/your/path/cadence-code/dsh/plugins/commit-gate.ts'
+    - id: cadence-lint-on-write
+      name: 'file:///D:/your/path/cadence-code/dsh/plugins/lint-on-write.ts'
+    - id: cadence-doc-prune-nudge
+      name: 'file:///D:/your/path/cadence-code/dsh/plugins/doc-prune-nudge.ts'
+    - id: cadence-roster
+      name: 'file:///D:/your/path/cadence-code/dsh/plugins/roster.ts'
+    - id: cadence-loop
+      name: 'file:///D:/your/path/cadence-code/dsh/plugins/loop.ts'
+    - id: cadence-ui
+      name: '@cadence/dsh-client'
+    - id: cadence-commands
+      name: 'file:///D:/your/path/cadence-code/dsh/plugins/commands.ts'
