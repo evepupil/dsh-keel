@@ -2,6 +2,7 @@ import { readFileSync, existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { spawn } from 'node:child_process'
 import type { Context } from '@deepseek-ai/cordis'
+import { isGitRepo, readReviewState, treeHash } from './loop.ts'
 
 export const name = 'cadence-commit-gate'
 export const inject = ['tools']
@@ -73,6 +74,24 @@ export function apply(ctx: Context) {
 
     const cfg = loadConfig()
     if (cfg.commitGate === false) return next()
+
+    // cadence 闭环收口：git 仓库的提交必须持有效的 review-pass 记录
+    if (await isGitRepo()) {
+      const state = readReviewState()
+      if (!state.lastPass) {
+        return {
+          kind: 'deny',
+          reason: '[cadence] 已启用开发闭环：本仓库还没有任何批次通过 review。完成实现后调用 cadence_batch_report，review 通过会写入记录，之后再提交。确需绕过：.cadence/config.json 设 {"commitGate": false}。',
+        }
+      }
+      const cur = await treeHash()
+      if (state.lastPass.tree !== cur) {
+        return {
+          kind: 'deny',
+          reason: `[cadence] 工作树与最近一次 review 通过时不一致——review 之后又有未复核的改动（记录于 ${state.lastPass.at}，批次「${(state.lastPass.batch ?? '').slice(0, 60)}」）。重新调用 cadence_batch_report 复核后再提交。确需绕过：.cadence/config.json 设 {"commitGate": false}。`,
+        }
+      }
+    }
 
     const checks = detectChecks(cfg)
     if (checks.length === 0) return next()

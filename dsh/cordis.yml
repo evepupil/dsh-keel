@@ -13,5 +13,7 @@
       name: 'file:///C:/code/cadence-code/dsh/plugins/doc-prune-nudge.ts'
     - id: cadence-roster
       name: 'file:///C:/code/cadence-code/dsh/plugins/roster.ts'
+    - id: cadence-loop
+      name: 'file:///C:/code/cadence-code/dsh/plugins/loop.ts'
     - id: cadence-commands
       name: 'file:///C:/code/cadence-code/dsh/plugins/commands.ts'

@@ -45,6 +45,7 @@ dsh web --patch dsh/cordis.yml        ← 开发期加载方式（发布期改 p
 | lint-on-write | tools/post-execute | 写入类工具成功后 prettier --write（无 prettier 则自动跳过） |
 | doc-prune-nudge | tools/post-execute | commit 成功 → agent.inject notice 提醒核对文档与名册 |
 | roster | tools.register | cadence_roster：引擎 continuable 子 + sidecar 名册 + fresh/stale(n) |
+| loop | tools.register + post-execute | cadence_batch_report 绑定入口 + 独立 reviewer + 分类路由 + review-pass 记录（详见 [闭环编排器](闭环编排器.md)） |
 | commands | ctx.commands | /registry（名册摘要）、/cadence（工作流说明），宿主侧零 token |
 
 ## 验证方式
