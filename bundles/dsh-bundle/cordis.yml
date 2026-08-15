@@ -1,0 +1,6 @@
+# @keel/dsh-bundle 的组合包声明（供 dsh plugin --profile <name> add @keel/dsh-bundle 使用）
+- insert:
+    - id: keel-bundle
+      name: '@keel/dsh-bundle'
+    - id: keel-ui
+      name: '@keel/dsh-client'

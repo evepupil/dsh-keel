@@ -1,12 +1,14 @@
 {
   "name": "@keel/dsh-bundle",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "main": "./index.ts",
   "exports": {
     ".": "./index.ts",
     "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@keel/dsh-client": "0.1.0"
   },
   "dsh": {
     "bundle": "./cordis.yml"

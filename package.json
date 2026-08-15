@@ -2,7 +2,6 @@
   "name": "keel-code",
   "version": "0.1.0",
   "description": "keel-code — 把开发方法论焊进 agent 引擎的 dsh 插件包与 CLI（龙骨：看不见，但抬下限）",
-  "private": true,
   "type": "module",
   "bin": {
     "keel": "./bin/keel.mjs"
