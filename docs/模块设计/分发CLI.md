@@ -22,12 +22,12 @@ npm i -g keel-code
         └─ doctor  → node≥24 / dsh / patch / 客户端链接 / key / bundle / git 七项检查
 
 ensureEnv()（每次 web/run 重跑，幂等自愈）：
-   1. 重写 ~/.keel/cordis.yml（patch 条目 = 包内 bundle 入口 file:// URL + @keel/dsh-client 包名）
-   2. 校验 ~/.dsh/profiles/node_modules/@keel/dsh-client → 存在且有效即过；
+   1. 重写 ~/.keel/cordis.yml（patch 条目 = 包内 bundle 入口 file:// URL + keel-dsh-client 包名）
+   2. 校验 ~/.dsh/profiles/node_modules/keel-dsh-client → 存在且有效即过；
       悬空/缺失则 rmdir 后重建 junction（lstat 检测链接本身，不穿透——悬空 junction 的 existsSync 是 false，这是踩过的坑）
 ```
 
-宿主插件合单入口 `bundles/dsh-bundle/index.ts`（import 8 个插件模块、汇总 apply、inject 取并集），挂载条目从 9 条降到 2 条；包内相对 import 从包目录解析，为 v2 发布（`dsh plugin add @keel/dsh-bundle`）铺路。
+宿主插件合单入口 `bundles/dsh-bundle/index.ts`（import 8 个插件模块、汇总 apply、inject 取并集），挂载条目从 9 条降到 2 条；包内相对 import 从包目录解析，为 v2 发布（`dsh plugin add keel-dsh-bundle`）铺路。
 
 ## 关键决策
 
@@ -38,7 +38,7 @@ ensureEnv()（每次 web/run 重跑，幂等自愈）：
 
 ## 当前实现
 
-五个命令 + ensureEnv/init/board/doctor/lib。`keel web` 验证链：patch 打印 → 九条 `[keel]` 注册 → `/plugins/@keel/dsh-client/client.js` 200 → 首页 boot 图引用。`keel init` 幂等（已存在的项跳过并报告）。
+五个命令 + ensureEnv/init/board/doctor/lib。`keel web` 验证链：patch 打印 → 九条 `[keel]` 注册 → `/plugins/keel-dsh-client/client.js` 200 → 首页 boot 图引用。`keel init` 幂等（已存在的项跳过并报告）。
 
 ## 验证方式
 
@@ -47,7 +47,7 @@ ensureEnv()（每次 web/run 重跑，幂等自愈）：
 ## 待扩展项
 
 - serve.mjs spawn 的 DEP0190 警告（args + shell:true）——改字符串拼接消除
-- v2：发布 `@keel/dsh-bundle` + `@keel/dsh-client` 到 npm，切 `dsh plugin --profile keel add` 正式分发
+- v2：发布 `keel-dsh-bundle` + `keel-dsh-client` 到 npm，切 `dsh plugin --profile keel add` 正式分发
 - `keel run` 的 Windows 引号转义仅覆盖常规任务串
 - POSIX 下 junction→symlink 分支未实测（无 Mac/Linux 环境）
 - `keel init` 可选脚手架（stack 探测、typecheck 桩、roadmap 模板）

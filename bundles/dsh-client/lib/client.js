@@ -1,7 +1,7 @@
 // keel 客户端插件——手写免构建 bundle（react 与 client-runtime 由 shell 平台模块表提供）。
 // 两个聊天节点：keel-review（批次 review 结果）、keel-board（/board 看板投影）。
 window.__ModuleLoader__.load({
-	id: "@keel/dsh-client",
+	id: "keel-dsh-client",
 	factory: (require) => {
 		var module = { exports: {} };
 		var exports = module.exports;
