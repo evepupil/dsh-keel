@@ -30,7 +30,7 @@ docs/
 - roadmap 只记一句话进度；里程碑状态只用：未开始/进行中/阻塞/已完成。没有测试或可运行结果，不标已完成。
 - **dsh 插件**：零外部运行时 import（只 `node:*`；类型 import 擦除）；工具 parameters 手写 JSON Schema（根必须 `type:'object'`，DSL map 会毒死全部会话）；UI 数据走 `session.append` 持久事件且 try/catch 不背锅。
 - **门禁**：插件改完 `node -e "import('file:///<绝对路径>')"` 校验；客户端 `node --check dsh/client/lib/client.js`；行为回归用 headless（`--profile headless --patch <repo>/dsh/cordis.yml "<任务>"`，纯 stdout）。
-- `dsh/cordis.yml` 由 `node dsh/gen-patch.mjs` 生成本机路径版，**不入库**；客户端包需 junction 到 `~/.dsh/profiles/node_modules/@keel/dsh-client`（见 dsh/README.md 的坑清单）。
+- 分发：npm 包形态（`bin/keel.mjs` + `lib/` + `bundles/`），`npm i -g .` 后用 `keel` 命令；`keel web`/`run` 自动确保机器级挂载（patch 重写 + junction 自愈，见 docs/模块设计/分发CLI）。改 bundle 后要 `npm i -g .` 重新安装全局才生效。
 - M0 的 `config/` 改动走原门禁：hooks 过 `node --check` + 行为测试；installer 干跑幂等验证。
 - 换行：`.gitattributes` 固定；`.ps1/.cmd/.bat` CRLF，其余 LF。`install.ps1` 必须 UTF-8 BOM。
 - commit 消息中文、说 why；一次多需求拆多个 commit；关联远端时门禁过完直接 push。

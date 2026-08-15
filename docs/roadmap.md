@@ -17,6 +17,7 @@
 | [M1](#m1) | P1 骨架：keel 作为 dsh 插件包（profile + bundle） | 进行中 | dsh spike ✅ | [dsh插件包](模块设计/dsh插件包.md) | 玩具模块走通 design→confirm→implement ✅；guard 真拦真放 ✅；commit 门禁拦截/放行 ✅；cargo 分支待 LangGenix 实测；Anthropic/OpenAI 实测待 key |
 | [M2](#m2) | P2 闭环编排器：implement→review→fix→accept 机械绑定 | 进行中 | M1 | [闭环编排器](模块设计/闭环编排器.md) | 完整闭环跑通 ✅（修复-通过-提交链）；跳过 review 的提交被门禁拒绝 ✅；待决策落档+转述+解锁 ✅（UI 呈现归 M3） |
 | [M3](#m3) | P3 可视化：看板 / 批注确认 / 验收 / 待决策 UI 节点 | 进行中 | M2 | [UI节点](模块设计/UI节点.md) | 看板 + review 结果节点用户目验 ✅；剩批注确认 / 验收 / 待决策节点 |
+| [M3.5](#m35) | 分发工程：npm 包 + keel CLI | 已完成 | M3 首刀 | [分发CLI](模块设计/分发CLI.md) | `npm i -g` → `keel init` → `keel web` 全新项目端到端 ✅（2026-08-16） |
 | [M4](#m4) | P4 并行与扩展：worktree 隔离并行、多项目、上线/运营应用面 | 未开始 | M3 | 待建 | 四支柱全兑现 |
 
 ## 阶段说明
@@ -32,6 +33,9 @@ keel-bundle 初版：profile（dsh-base + dsh-web-app + keel-bundle）+ 方法�
 
 ### M3
 `ConversationNodeDefinition` UI 节点：看板（roadmap + review 记录投影）、名册（带过期徽标）、设计批注确认（读 diff → 回显理解 → 冻结）、待决策队列、验收卡片。
+
+### M3.5
+npm 包形态 + `keel` CLI（init/web/run/board/status/doctor）：机器级挂载自动确保与自愈，三步上手。已完成（2026-08-16 全新项目端到端验证）。
 
 ### M4
 多 continuable 子并行 + 沙箱/文件系统提供方指向独立 git worktree + 合并过门禁；多项目；上线/运营阶段应用面。同模块默认串行的规矩不变。

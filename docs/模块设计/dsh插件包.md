@@ -1,7 +1,7 @@
 # dsh 插件包
 
 - **模块定位**：keel-code 在 DeepSeek Harness 上的落体——把方法论、强制层、名册做成一个 dsh bundle。M1 骨架。
-- **对应代码**：`dsh/`（`cordis.yml` + `package.json` + `plugins/` 七个插件）
+- **对应代码**：`bundles/`（ + `package.json` + `plugins/` 七个插件）
 - **所属里程碑**：[M1 — P1 骨架](../roadmap.md#m1)
 - **当前状态**：进行中（核心链路已验证；cargo 分支与 Anthropic/OpenAI 实测两个尾巴）
 - **最近更新**：2026-08-15

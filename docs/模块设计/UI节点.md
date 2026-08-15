@@ -1,7 +1,7 @@
 # UI 节点
 
 - **模块定位**：keel 的可视化层——把 review 结果与项目状态渲染成 Web UI 聊天节点。M3 首刀（看板 + review 结果两节点）。
-- **对应代码**：`dsh/client/`（客户端包：package.json + lib/host.js + lib/client.js）、`dsh/plugins/loop.ts`（keel/review 事件发射）、`dsh/plugins/commands.ts`（/board 与 keel/board 事件）
+- **对应代码**：`bundles/dsh-client/`（客户端包：package.json + lib/host.js + lib/client.js）、`bundles/dsh-bundle/plugins/loop.ts`（keel/review 事件发射）、`bundles/dsh-bundle/plugins/commands.ts`（/board 与 keel/board 事件）
 - **所属里程碑**：[M3 — P3 可视化](../roadmap.md#m3)
 - **当前状态**：进行中（宿主/客户端链路全通，浏览器目验待用户）
 - **最近更新**：2026-08-15
@@ -40,7 +40,7 @@ keel_batch_report ──append──> keel/review 事件
 
 两个 Definition（keel-review、keel-board）+ 两个渲染器 + 注入式 CSS。宿主：loop.ts 四路结果各发一次 review 事件；/board 命令解析四类数据发 board 事件。
 
-**开发期加载方式（Windows 三坑已记）**：客户端包需从 **profile 目录**解析——junction `~/.dsh/profiles/node_modules/@keel/dsh-client → dsh/client`，cordis.yml 条目用包名 `'@keel/dsh-client'`（file:// 条目名不被客户端扫描解析）；`dsh.client.platform` 是必填字符串（缺了扫描静默跳过）；命令 `input.hint` 不允许空串（dsh-commands 直接 throw）。
+**开发期加载方式（Windows 三坑已记）**：客户端包需从 **profile 目录**解析——junction `~/.dsh/profiles/node_modules/@keel/dsh-client → bundles/dsh-client`，cordis.yml 条目用包名 `'@keel/dsh-client'`（file:// 条目名不被客户端扫描解析）；`dsh.client.platform` 是必填字符串（缺了扫描静默跳过）；命令 `input.hint` 不允许空串（dsh-commands 直接 throw）。
 
 ## 验证方式
 
