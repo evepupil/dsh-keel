@@ -9,10 +9,25 @@
 |---|---|---|
 | Spike-1 Windows 跑通 dsh web | ✅ 通过 | 本地安装 8 分钟（网络慢），启动 ~27s，HTTP 200 |
 | Spike-2 最小插件复刻 guard-frontend | ✅ 通过 | 三场景全绿，guard 单调全局，拒绝原因回流模型 |
-| Spike-3 continuable 闭环 | ⏸ 等 key | 机制全部就位（见下），需真模型驱动对话 |
-| Spike-4 双 provider | ⏸ 等 key | 配置路径已确认：Anthropic/OpenAI 是目录提供方，填 key 即用 |
+| Spike-3 continuable 闭环 | ✅ 机制全过（2026-08-15 补） | 真模型驱动全链条 + 跨进程持久化确认；剩「用户在 UI 点入子会话」一步人工确认 |
+| Spike-4 双 provider | 🟡 部分 | DeepSeek 实测通过（Spike-3 即真实请求链）；Anthropic/OpenAI 适配器已随 profile 安装（profiles/node_modules 含 @anthropic-ai/@google/@aws SDK），UI 目录提供方确认，实测待 key |
 
-**中期判断：无死点。** 机制层（插件、工具管线、subagent 栈）全部按文档兑现，改道方案的风险进一步收窄到「真模型驱动的闭环体验」，那部分只有配上 key 才能验。
+**中期判断：无死点。** 机制层（插件、工具管线、subagent 栈、会话持久化）全部按文档兑现。
+
+## Spike-3 明细（2026-08-15，DeepSeek 真模型驱动）
+
+用 headless profile 脚本化驱动（`dsh --profile headless "<任务>"`），模型自主完成了全部动作：
+
+1. **建 continuable 子**：调 `subagent` 工具 → 返回持久 id `cb882600-…`（`started subagent <id>`，inbox 接受即返回，不等轮次）。
+2. **枚举**：`list_agents` → `[ready] — spike-child`（ready = 仅存储、可恢复）。
+3. **追加消息**：`send_message 'append -OK'` → 排队为子的下一轮；子从已结算状态**冷恢复**执行，回复 `CHILD-ALIVE` → `CHILD-ALIVE-OK`。
+4. **结算通知**：子的每次收尾自动以 notice 回流父会话（含最终 assistant 内容），独立于 report 工具。
+5. **再次枚举**：仍 `[ready]`，持续可恢复。
+6. **跨进程持久化**：headless 进程退出后，`~/.dsh/sessions/<项目目录>/cb882600-…/session.jsonl.zstd` 落盘（父会话同目录）。持久化 root 由 base 配置为 `dshHomePath('sessions')`，按项目 cwd 分目录。web 服务器与 headless 共用同一 root → 子会话跨进程可见。
+
+名册设计图的每一环——持久子、免唤醒枚举、followup、冷恢复、结算回流、按项目落盘——都有实测证据。剩余：用户在 web UI（127.0.0.1:3080）点开 spike-child 会话直接对话，确认「可进入」体验。
+
+**过程中一个重要观察**：headless 是比 UI 更顺的自动化驱动面（一条命令、纯 stdout），P1 的闭环编排器测试可以直接用它做回归。
 
 ## Spike-2 明细（最重要）
 
@@ -43,9 +58,9 @@
 - 编辑工具 = `str-replace-editor`（guard 的名称正则已覆盖）；fs 读写、bash、pwsh、todo、jobs、skill、workflow、persona、agent-instructions、session-query-sqlite 全在。
 - 多 provider：`dsh-llm-pi-ai` + `dsh-llm-deepseek` 已装；**Anthropic / OpenAI 是设置页目录提供方**（选卡片填 key 即用），自定义 OpenAI 兼容网关支持协议选择。
 
-## 剩余两步的操作定义（拿到 key 后）
+## 剩余步骤
 
-- **Spike-3**：UI 配 key → 选工作区 → 会话内让主 agent「用 subagent 工具创建一个 continuable 子 agent 去做 X」→ 验证四点：子会话出现在 UI 且**可直接点入对话**；`list_agents` 列出 running/idle/ready；`send_message` 追加消息生效；重启进程后子 agent 冷恢复（ready → 可继续）。
-- **Spike-4**：Anthropic 与 OpenAI 目录提供方各发一条真实请求；再验一个 OpenAI 兼容网关（自定义 provider + 协议选择）。
+- **Spike-3 收尾**：用户在 web UI 打开 spike-child 会话（id `cb882600-…`）直接发一条消息，确认冷恢复应答（「可进入」体验）。
+- **Spike-4 补全**（可选，需第二家 key）：Anthropic 或 OpenAI 目录提供方填 key 各发一条真实请求；再验一个 OpenAI 兼容网关（自定义 provider + 协议选择）。
 
 通过标准维持 07 的定义：四项全过 → 改写 roadmap 进 P1；任一卡死 → 记录死点回退原路线。
