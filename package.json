@@ -4,7 +4,7 @@
   "description": "dsh-keel — DeepSeek Harness 插件：把工程方法论焊进 agent 引擎（龙骨：看不见，但抬下限）",
   "type": "module",
   "bin": {
-    "dsh-keel": "./bin/dsh-keel.mjs"
+    "dsh-keel": "./bin/dsh-keel.js"
   },
   "files": [
     "bin/",
