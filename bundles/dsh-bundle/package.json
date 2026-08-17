@@ -1,5 +1,5 @@
 {
-  "name": "keel-dsh-bundle",
+  "name": "dsh-keel-bundle",
   "version": "0.1.0",
   "type": "module",
   "main": "./index.ts",
@@ -8,7 +8,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "keel-dsh-client": "0.1.0"
+    "dsh-keel-client": "0.1.0"
   },
   "dsh": {
     "bundle": "./cordis.yml"

@@ -1,5 +1,5 @@
 {
-  "name": "keel-dsh-client",
+  "name": "dsh-keel-client",
   "version": "0.1.0",
   "type": "module",
   "main": "./lib/host.js",

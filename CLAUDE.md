@@ -1,8 +1,6 @@
-# keel-code
+# dsh-keel
 
-把开发方法论焊进 agent 引擎的工作台：dsh 插件包（主线）+ Claude Code 配置包（方法论验证场）。**抬高产出下限**——结构干净、前端不丑、可扩展、可上线，少返工。
-
-> 工作名 keel-code（命名待定，见 docs/设计/01）。
+DeepSeek Harness 插件：把开发方法论焊进 agent 引擎。npm 包名 `dsh-keel`，CLI 命令 `dsh-keel`。同名工作台产品在独立仓库 `keel-code`。
 
 ## 这是什么
 
