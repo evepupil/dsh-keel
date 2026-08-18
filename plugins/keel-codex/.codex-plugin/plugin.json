@@ -1,0 +1,28 @@
+{
+  "name": "keel-codex",
+  "version": "0.1.0+codex.20260818030207",
+  "description": "\u628a Keel \u7684\u5f00\u53d1\u65b9\u6cd5\u8bba\u3001\u8d28\u91cf\u95e8\u7981\u548c\u9879\u76ee\u540d\u518c\u63a5\u5165 Codex\u3002",
+  "author": {
+    "name": "evepupil"
+  },
+  "repository": "https://github.com/evepupil/dsh-keel",
+  "license": "MIT",
+  "keywords": [
+    "codex",
+    "workflow",
+    "quality"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Keel Codex",
+    "shortDescription": "Keel workflow and guardrails for Codex.",
+    "longDescription": "Skills and lifecycle hooks for design-first delivery, frontend design-system guardrails, commit checks, documentation follow-up, and project agent rosters.",
+    "developerName": "evepupil",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": "Use Keel Codex for a design-first implementation, review, and commit workflow."
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "description": "Keel Codex guardrails and project-context hooks.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hooks/registry-load.mjs\"",
+            "statusMessage": "Loading Keel roster",
+            "additionalContextLimit": 3500
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^apply_patch$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hooks/guard-frontend.mjs\"",
+            "statusMessage": "Checking frontend design-system guard"
+          }
+        ]
+      },
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hooks/commit-gate.mjs\"",
+            "statusMessage": "Running Keel commit checks"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^apply_patch$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hooks/lint-on-write.mjs\"",
+            "statusMessage": "Formatting changed files"
+          }
+        ]
+      },
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hooks/nudge-doc-prune.mjs\"",
+            "statusMessage": "Checking documentation follow-up"
+          }
+        ]
+      }
+    ]
+  }
+}
